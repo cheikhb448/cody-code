@@ -1,0 +1,480 @@
+{
+  "name": "cody-space",
+  "displayName": "Cody Code - Espace Cody",
+  "description": "Un espace où l’on range des fichiers de son ordinateur en arborescence, avec courbes de langages, plusieurs affichages et organisation automatique.",
+  "publisher": "cody-code",
+  "license": "MIT",
+  "version": "1.0.0",
+  "engines": {
+    "vscode": "^1.100.0"
+  },
+  "categories": [
+    "Other"
+  ],
+  "extensionKind": [
+    "workspace",
+    "ui"
+  ],
+  "main": "./extension.js",
+  "activationEvents": [
+    "onView:cody.space.tree",
+    "onStartupFinished"
+  ],
+  "capabilities": {
+    "virtualWorkspaces": true,
+    "untrustedWorkspaces": {
+      "supported": true
+    }
+  },
+  "contributes": {
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "cody-space",
+          "title": "Espace Cody",
+          "icon": "media/icon.svg"
+        }
+      ]
+    },
+    "views": {
+      "cody-space": [
+        {
+          "id": "cody.space.tree",
+          "name": "Mon espace",
+          "contextualTitle": "Espace Cody"
+        }
+      ]
+    },
+    "viewsWelcome": [
+      {
+        "view": "cody.space.tree",
+        "contents": "Bienvenue dans votre **Espace Cody**.\nRangez ici des fichiers et des dossiers de votre ordinateur, sans rien copier ni déplacer, puis organisez-les.\n[Ajouter des fichiers](command:cody.space.addFiles)\n[Ajouter un dossier](command:cody.space.addFolder)\n[Ajouter le dossier ouvert](command:cody.space.addWorkspace)\nVous pouvez aussi glisser des fichiers depuis l’Explorateur, ou faire un clic droit sur un fichier : « Ajouter à l’Espace Cody »."
+      }
+    ],
+    "commands": [
+      {
+        "command": "cody.space.addFiles",
+        "title": "Ajouter des fichiers…",
+        "category": "Espace Cody",
+        "icon": "$(add)"
+      },
+      {
+        "command": "cody.space.addFolder",
+        "title": "Ajouter un dossier…",
+        "category": "Espace Cody",
+        "icon": "$(new-folder)"
+      },
+      {
+        "command": "cody.space.addOpenFiles",
+        "title": "Ajouter les fichiers ouverts",
+        "category": "Espace Cody"
+      },
+      {
+        "command": "cody.space.addWorkspace",
+        "title": "Ajouter le dossier ouvert (espace de travail)",
+        "category": "Espace Cody"
+      },
+      {
+        "command": "cody.space.addFromExplorer",
+        "title": "Ajouter à l’Espace Cody",
+        "category": "Espace Cody"
+      },
+      {
+        "command": "cody.space.newGroup",
+        "title": "Nouveau groupe…",
+        "category": "Espace Cody",
+        "icon": "$(file-directory-create)"
+      },
+      {
+        "command": "cody.space.rename",
+        "title": "Renommer…",
+        "category": "Espace Cody",
+        "icon": "$(edit)"
+      },
+      {
+        "command": "cody.space.remove",
+        "title": "Retirer de l’espace",
+        "category": "Espace Cody",
+        "icon": "$(close)"
+      },
+      {
+        "command": "cody.space.openFile",
+        "title": "Ouvrir",
+        "category": "Espace Cody"
+      },
+      {
+        "command": "cody.space.openAll",
+        "title": "Ouvrir tous les fichiers du groupe",
+        "category": "Espace Cody"
+      },
+      {
+        "command": "cody.space.reveal",
+        "title": "Afficher dans l’Explorateur",
+        "category": "Espace Cody"
+      },
+      {
+        "command": "cody.space.copyPath",
+        "title": "Copier le chemin",
+        "category": "Espace Cody"
+      },
+      {
+        "command": "cody.space.toggleFav",
+        "title": "Favori : ajouter / retirer",
+        "category": "Espace Cody",
+        "icon": "$(star-empty)"
+      },
+      {
+        "command": "cody.space.addTag",
+        "title": "Ajouter une étiquette…",
+        "category": "Espace Cody",
+        "icon": "$(tag)"
+      },
+      {
+        "command": "cody.space.removeTag",
+        "title": "Retirer une étiquette…",
+        "category": "Espace Cody"
+      },
+      {
+        "command": "cody.space.setNote",
+        "title": "Écrire une note…",
+        "category": "Espace Cody",
+        "icon": "$(note)"
+      },
+      {
+        "command": "cody.space.moveTo",
+        "title": "Déplacer vers un groupe…",
+        "category": "Espace Cody",
+        "icon": "$(arrow-right)"
+      },
+      {
+        "command": "cody.space.changeView",
+        "title": "Changer la manière d’afficher…",
+        "category": "Espace Cody",
+        "icon": "$(list-tree)"
+      },
+      {
+        "command": "cody.space.changeSort",
+        "title": "Changer le tri…",
+        "category": "Espace Cody",
+        "icon": "$(sort-precedence)"
+      },
+      {
+        "command": "cody.space.organize",
+        "title": "Organiser automatiquement…",
+        "category": "Espace Cody",
+        "icon": "$(wand)"
+      },
+      {
+        "command": "cody.space.undoOrganize",
+        "title": "Annuler la dernière organisation",
+        "category": "Espace Cody",
+        "icon": "$(discard)"
+      },
+      {
+        "command": "cody.space.showStats",
+        "title": "Afficher les statistiques (courbes)…",
+        "category": "Espace Cody",
+        "icon": "$(graph)"
+      },
+      {
+        "command": "cody.space.refresh",
+        "title": "Actualiser",
+        "category": "Espace Cody",
+        "icon": "$(refresh)"
+      },
+      {
+        "command": "cody.space.findDuplicates",
+        "title": "Chercher les doublons…",
+        "category": "Espace Cody"
+      },
+      {
+        "command": "cody.space.findMissing",
+        "title": "Chercher les fichiers introuvables…",
+        "category": "Espace Cody"
+      },
+      {
+        "command": "cody.space.search",
+        "title": "Rechercher dans l’espace…",
+        "category": "Espace Cody",
+        "icon": "$(search)"
+      },
+      {
+        "command": "cody.space.copyGroupTo",
+        "title": "Copier le groupe vers un dossier…",
+        "category": "Espace Cody"
+      },
+      {
+        "command": "cody.space.exportSpace",
+        "title": "Exporter l’espace…",
+        "category": "Espace Cody"
+      },
+      {
+        "command": "cody.space.importSpace",
+        "title": "Importer un espace…",
+        "category": "Espace Cody"
+      },
+      {
+        "command": "cody.space.clear",
+        "title": "Vider l’espace…",
+        "category": "Espace Cody"
+      }
+    ],
+    "menus": {
+      "view/title": [
+        {
+          "command": "cody.space.addFiles",
+          "when": "view == cody.space.tree",
+          "group": "navigation@1"
+        },
+        {
+          "command": "cody.space.newGroup",
+          "when": "view == cody.space.tree",
+          "group": "navigation@2"
+        },
+        {
+          "command": "cody.space.changeView",
+          "when": "view == cody.space.tree",
+          "group": "navigation@3"
+        },
+        {
+          "command": "cody.space.organize",
+          "when": "view == cody.space.tree",
+          "group": "navigation@4"
+        },
+        {
+          "command": "cody.space.showStats",
+          "when": "view == cody.space.tree",
+          "group": "navigation@5"
+        },
+        {
+          "command": "cody.space.addFolder",
+          "when": "view == cody.space.tree",
+          "group": "1_ajouter@1"
+        },
+        {
+          "command": "cody.space.addOpenFiles",
+          "when": "view == cody.space.tree",
+          "group": "1_ajouter@2"
+        },
+        {
+          "command": "cody.space.addWorkspace",
+          "when": "view == cody.space.tree",
+          "group": "1_ajouter@3"
+        },
+        {
+          "command": "cody.space.changeSort",
+          "when": "view == cody.space.tree",
+          "group": "2_voir@1"
+        },
+        {
+          "command": "cody.space.search",
+          "when": "view == cody.space.tree",
+          "group": "2_voir@2"
+        },
+        {
+          "command": "cody.space.refresh",
+          "when": "view == cody.space.tree",
+          "group": "2_voir@3"
+        },
+        {
+          "command": "cody.space.undoOrganize",
+          "when": "view == cody.space.tree",
+          "group": "3_outils@1"
+        },
+        {
+          "command": "cody.space.findDuplicates",
+          "when": "view == cody.space.tree",
+          "group": "3_outils@2"
+        },
+        {
+          "command": "cody.space.findMissing",
+          "when": "view == cody.space.tree",
+          "group": "3_outils@3"
+        },
+        {
+          "command": "cody.space.exportSpace",
+          "when": "view == cody.space.tree",
+          "group": "4_espace@1"
+        },
+        {
+          "command": "cody.space.importSpace",
+          "when": "view == cody.space.tree",
+          "group": "4_espace@2"
+        },
+        {
+          "command": "cody.space.clear",
+          "when": "view == cody.space.tree",
+          "group": "4_espace@3"
+        }
+      ],
+      "view/item/context": [
+        {
+          "command": "cody.space.openFile",
+          "when": "view == cody.space.tree && viewItem =~ /^(file|real|scanfile)$/",
+          "group": "1_ouvrir@1"
+        },
+        {
+          "command": "cody.space.openAll",
+          "when": "view == cody.space.tree && viewItem =~ /^(group)$/",
+          "group": "1_ouvrir@1"
+        },
+        {
+          "command": "cody.space.reveal",
+          "when": "view == cody.space.tree && viewItem =~ /^(file|folder|real|realdir|scanfile)$/",
+          "group": "1_ouvrir@2"
+        },
+        {
+          "command": "cody.space.copyPath",
+          "when": "view == cody.space.tree && viewItem =~ /^(file|folder|real|realdir|scanfile)$/",
+          "group": "1_ouvrir@3"
+        },
+        {
+          "command": "cody.space.newGroup",
+          "when": "view == cody.space.tree && viewItem =~ /^(group)$/",
+          "group": "2_gerer@1"
+        },
+        {
+          "command": "cody.space.rename",
+          "when": "view == cody.space.tree && viewItem =~ /^(group|file|folder)$/",
+          "group": "2_gerer@2"
+        },
+        {
+          "command": "cody.space.moveTo",
+          "when": "view == cody.space.tree && viewItem =~ /^(group|file|folder)$/",
+          "group": "2_gerer@3"
+        },
+        {
+          "command": "cody.space.remove",
+          "when": "view == cody.space.tree && viewItem =~ /^(group|file|folder)$/",
+          "group": "2_gerer@4"
+        },
+        {
+          "command": "cody.space.toggleFav",
+          "when": "view == cody.space.tree && viewItem =~ /^(group|file|folder)$/",
+          "group": "3_marquer@1"
+        },
+        {
+          "command": "cody.space.addTag",
+          "when": "view == cody.space.tree && viewItem =~ /^(group|file|folder)$/",
+          "group": "3_marquer@2"
+        },
+        {
+          "command": "cody.space.removeTag",
+          "when": "view == cody.space.tree && viewItem =~ /^(group|file|folder)$/",
+          "group": "3_marquer@3"
+        },
+        {
+          "command": "cody.space.setNote",
+          "when": "view == cody.space.tree && viewItem =~ /^(group|file|folder)$/",
+          "group": "3_marquer@4"
+        },
+        {
+          "command": "cody.space.copyGroupTo",
+          "when": "view == cody.space.tree && viewItem =~ /^(group)$/",
+          "group": "4_disque@1"
+        }
+      ],
+      "explorer/context": [
+        {
+          "command": "cody.space.addFromExplorer",
+          "group": "7_modification@9"
+        }
+      ],
+      "editor/title/context": [
+        {
+          "command": "cody.space.addFromExplorer",
+          "group": "1_cutcopypaste@9"
+        }
+      ],
+      "commandPalette": [
+        {
+          "command": "cody.space.addFromExplorer",
+          "when": "false"
+        },
+        {
+          "command": "cody.space.openFile",
+          "when": "false"
+        },
+        {
+          "command": "cody.space.remove",
+          "when": "false"
+        },
+        {
+          "command": "cody.space.removeTag",
+          "when": "false"
+        },
+        {
+          "command": "cody.space.moveTo",
+          "when": "false"
+        },
+        {
+          "command": "cody.space.openAll",
+          "when": "false"
+        },
+        {
+          "command": "cody.space.reveal",
+          "when": "false"
+        },
+        {
+          "command": "cody.space.copyPath",
+          "when": "false"
+        },
+        {
+          "command": "cody.space.rename",
+          "when": "false"
+        },
+        {
+          "command": "cody.space.toggleFav",
+          "when": "false"
+        },
+        {
+          "command": "cody.space.addTag",
+          "when": "false"
+        },
+        {
+          "command": "cody.space.setNote",
+          "when": "false"
+        },
+        {
+          "command": "cody.space.copyGroupTo",
+          "when": "false"
+        }
+      ]
+    },
+    "configuration": {
+      "title": "Espace Cody",
+      "properties": {
+        "cody.space.ignoredFolders": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": [
+            "node_modules",
+            ".git",
+            "dist",
+            "out",
+            "build",
+            ".next",
+            ".venv",
+            "venv",
+            "__pycache__",
+            "target",
+            ".cache",
+            ".idea",
+            ".gradle",
+            "coverage"
+          ],
+          "description": "Dossiers ignorés quand l’espace parcourt un dossier ajouté."
+        },
+        "cody.space.maxFiles": {
+          "type": "number",
+          "default": 20000,
+          "minimum": 100,
+          "maximum": 100000,
+          "description": "Nombre maximum de fichiers lus dans l’espace (protège la mémoire des petits ordinateurs)."
+        }
+      }
+    }
+  }
+}

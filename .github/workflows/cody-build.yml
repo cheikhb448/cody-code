@@ -206,6 +206,15 @@ jobs:
         if: always()
         run: node cody-tests/phase12-commandes.mjs
 
+      - name: Test - Espace Cody (phase 13)
+        if: always()
+        run: |
+          node cody-tests/phase13-espace/flux.cjs > /tmp/cody-logs/p13-flux.log 2>&1; a=$?
+          node cody-tests/phase13-espace/stats-visuel.cjs > /tmp/cody-logs/p13-stats.log 2>&1; b=$?
+          echo "::notice title=Espace Cody (calcul)::flux=$a stats=$b | $(tail -n 4 /tmp/cody-logs/p13-flux.log | tr '\n' ' ') | $(tail -n 3 /tmp/cody-logs/p13-stats.log | tr '\n' ' ')"
+          node cody-tests/phase13-espace.mjs; c=$?
+          test $a -eq 0 -a $b -eq 0 -a $c -eq 0
+
       - name: Vérification du code Cody (types TypeScript)
         if: always()
         continue-on-error: true
