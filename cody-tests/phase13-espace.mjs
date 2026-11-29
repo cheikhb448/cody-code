@@ -159,7 +159,9 @@ try {
     await commande('Espace Cody: Annuler la dernière organisation');
     await page.waitForTimeout(1200);
     await ouvrirVue();
-    const apres = await lignesArbre();
+    let apres = [];
+    for (let i = 0; i < 8 && !apres.some(x => /database\.php/.test(x)); i++) { await page.waitForTimeout(800); apres = await lignesArbre(); }
+    if (!apres.length) { log('barre latérale : ' + (await page.evaluate(() => document.querySelector('.part.sidebar')?.innerText.replace(/\s+/g, ' ').slice(0, 300)))); await page.screenshot({ path: '/tmp/cody-logs/p13-annuler.png' }); }
     log('après annulation : ' + apres.slice(0, 8).join(' | '));
     verifier(apres.some(x => /welcome\.php/.test(x)), 'l’annulation remet le fichier à la racine');
   });
