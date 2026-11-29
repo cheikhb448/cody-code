@@ -55,6 +55,8 @@ jobs:
           sudo apt-get install -y pkg-config libxkbfile-dev libsecret-1-dev libkrb5-dev libx11-dev libgbm1
 
       - name: Installer les dépendances
+        env:
+          GITHUB_TOKEN: ${{ github.token }}   # évite la limite de téléchargements anonymes de GitHub (ripgrep)
         run: |
           set -e
           for i in 1 2 3; do
