@@ -41,7 +41,7 @@ try {
     await page.waitForTimeout(900);
   };
   const ouvrirVue = async () => { // ouvre la vue seulement si elle n'est pas déjà visible (un 2e clic la refermerait)
-    const visible = await page.locator('.pane-header', { hasText: /Mon espace/i }).first().isVisible().catch(() => false);
+    const visible = await page.locator('.part.sidebar .composite.title', { hasText: /espace cod/i }).first().isVisible().catch(() => false);
     if (!visible) { await page.locator('.activitybar [aria-label*="Espace Cody"]').first().click(); await page.waitForTimeout(1200); }
   };
   const lignesArbre = () => page.evaluate(() => [...document.querySelectorAll('.pane-body .monaco-list-row')].map(r => r.innerText.replace(/\s+/g, ' ').trim()));
