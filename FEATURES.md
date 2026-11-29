@@ -86,6 +86,18 @@ Cody Code est un éditeur de code basé sur le code open source de VS Code (« C
 - 🚧 Barre d'état (nom, version, langage, encodage, fins de ligne, état « Prêt ») — fait, vérifié sur capture ; branche Git à compléter
 - ✅ Basculement thème clair / sombre en un clic (bouton soleil) — testé automatiquement (phase 3)
 
+## 9bis. Espace Cody (fonction exclusive Cody Code)
+Un espace où l'on range des fichiers et dossiers de son ordinateur, sans rien copier ni déplacer sur le disque.
+- ✅ Icône « Espace Cody » dans la barre d'activités (testé sur la version installée et sur la version web)
+- ✅ Ajouter des fichiers, des dossiers, les fichiers ouverts, le dossier ouvert, ou par clic droit dans l'Explorateur — testé (phase 13)
+- ✅ Arborescence : groupes et sous-groupes créés à la main, renommer, déplacer, glisser-déposer, retirer (le disque n'est jamais touché) — testé
+- ✅ Favoris ★, étiquettes #, notes, recherche dans l'espace — testé en simulation (phase 13)
+- ✅ 9 manières d'afficher l'organisation : mes groupes, par langage, par type, par dossier d'origine, par date, par taille, par étiquettes, favoris d'abord, liste simple (+ 4 tris) — testé
+- ✅ Courbes des langages (comme GitHub) : anneau, camembert, barre empilée, barres, blocs proportionnels, radar ; mesure par nombre de fichiers, taille ou lignes ; « code seulement » ; par groupe ; enregistrement en image SVG — testé dans l'éditeur
+- ✅ Organisation automatique et intelligente : repère les projets (.git, package.json, composer.json…), range par rôle (code, tests, documentation, configuration…) ou par type/langage, avec confirmation et annulation — testé
+- ✅ Outils : doublons (comparaison du contenu), fichiers introuvables, copie d'un groupe vers un dossier (sans jamais écraser), export / import de l'espace — testé en simulation
+- ✅ Sécurité : aucune suppression de fichier, page de courbes sans réseau et sans script extérieur, import vérifié (adresses http/command refusées) — testé
+
 ## 10. Cody Assistant (IA)
 - ✅ Panneau latéral à droite, ouvrable et fermable (Ctrl+Alt+B) — testé automatiquement (phase 4)
 - ✅ Onglets : Assistant · Chat · Codebase · Context — testé (Codebase : « pas encore disponible »)
