@@ -150,12 +150,15 @@ try {
     verifier(/fichier/.test(msg) && /groupe/.test(msg), 'une confirmation claire est demandée avant d’organiser');
     await page.locator('.monaco-dialog-box .dialog-buttons a, .monaco-dialog-box .dialog-buttons .monaco-button', { hasText: 'Organiser' }).first().click();
     await page.waitForTimeout(1500);
-    const l = await lignesArbre();
+    await ouvrirVue();
+    let l = await lignesArbre();
+    if (!l.length) { log('barre latérale : ' + (await page.evaluate(() => document.querySelector('.part.sidebar')?.innerText.replace(/\s+/g, ' ').slice(0, 200))) ); await page.locator('.activitybar [aria-label*="Espace Cody"]').first().click(); await page.waitForTimeout(1200); l = await lignesArbre(); }
     log('après organisation : ' + l.slice(0, 8).join(' | '));
     verifier(l.some(x => /DropLink13|Fichiers sans projet|Code source|Texte|PHP/.test(x)), 'des groupes ont été créés automatiquement');
     await page.screenshot({ path: '/tmp/cody-logs/p13-organise.png' });
     await commande('Espace Cody: Annuler la dernière organisation');
     await page.waitForTimeout(1200);
+    await ouvrirVue();
     const apres = await lignesArbre();
     log('après annulation : ' + apres.slice(0, 8).join(' | '));
     verifier(apres.some(x => /welcome\.php/.test(x)), 'l’annulation remet le fichier à la racine');
