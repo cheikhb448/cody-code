@@ -80,6 +80,8 @@ try {
   log('interface : ' + texte.replace(/\s+/g, ' ').slice(0, 220));
   // Français par défaut sur la version installée (même sur un ordinateur réglé en anglais)
   verifier(/Explorateur/i.test(texte), 'interface en français : « Explorateur » affiché');
+  verifier(fs.existsSync(`${ext}/cody-space/package.json`), 'extension Espace Cody présente dans le paquet');
+  verifier(await page.locator('[aria-label*="Espace Cody"]').count() >= 1, 'l\'icône « Espace Cody » est dans la barre d\'activités de la version installée');
   verifier(!/\bExplorer\b/i.test(texte) && !/Restricted Mode/.test(texte), 'plus de texte anglais d\'origine (Explorer, Restricted Mode)');
   verifier(/mode restreint/i.test(texte), 'bandeau « mode restreint » en français');
   // Stabilité : quelques actions simples, puis on vérifie que rien n'a planté et on mesure la mémoire

@@ -13,6 +13,7 @@ on:
       - 'build/cody/**'
       - 'product.json'
       - 'extensions/theme-defaults/**'
+      - 'extensions/cody-space/**'
 
 permissions:
   contents: write   # captures d écran (branches ci-captures) et publication des fichiers de test

@@ -40,6 +40,10 @@ try {
     await page.keyboard.press('Enter');
     await page.waitForTimeout(900);
   };
+  const ouvrirVue = async () => { // ouvre la vue seulement si elle n'est pas déjà visible (un 2e clic la refermerait)
+    const visible = await page.locator('.pane-header', { hasText: /Mon espace/i }).first().isVisible().catch(() => false);
+    if (!visible) { await page.locator('.activitybar [aria-label*="Espace Cody"]').first().click(); await page.waitForTimeout(1200); }
+  };
   const lignesArbre = () => page.evaluate(() => [...document.querySelectorAll('.pane-body .monaco-list-row')].map(r => r.innerText.replace(/\s+/g, ' ').trim()));
 
   // 1. L'icône « Espace Cody » est dans la barre d'activités
@@ -137,11 +141,11 @@ try {
     await page.waitForTimeout(2000);
     await commande('Espace Cody: Ajouter les fichiers ouverts');
     await page.waitForTimeout(1500);
-    await page.locator('.activitybar [aria-label*="Espace Cody"]').first().click();
+    await ouvrirVue();
     await commande('Espace Cody: Organiser automatiquement');
     await choix('Intelligente');
     await page.waitForSelector('.monaco-dialog-box', { timeout: 10000 });
-    const msg = await page.locator('.monaco-dialog-box .dialog-message-text').innerText().catch(() => '');
+    const msg = await page.locator('.monaco-dialog-box').first().innerText().catch(() => '');
     log('confirmation : ' + msg.replace(/\s+/g, ' ').slice(0, 160));
     verifier(/fichier/.test(msg) && /groupe/.test(msg), 'une confirmation claire est demandée avant d’organiser');
     await page.locator('.monaco-dialog-box .dialog-buttons a, .monaco-dialog-box .dialog-buttons .monaco-button', { hasText: 'Organiser' }).first().click();
@@ -159,6 +163,7 @@ try {
 
   // 8. Nouveau groupe
   await essai('nouveau groupe', async () => {
+    await ouvrirVue();
     await commande('Espace Cody: Nouveau groupe');
     await page.waitForSelector('.quick-input-widget input', { timeout: 10000 });
     await page.keyboard.type('Mes tests', { delay: 15 }); await page.keyboard.press('Enter');
