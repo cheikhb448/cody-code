@@ -192,3 +192,10 @@ Légende : ✅ fait et vérifié · 🚧 en cours · ⬜ à faire · ⛔ bloqué
 
 ## 21 nov.
 - 10 « commandes secondaires » traitées : 9 existaient sous un autre nom (test aligné), 1 ajoutée (Profils : Importer un profil). Phase 12 : 55/55 essentielles, 36/37 souhaitées (la dernière existe, test à corriger). Nouvelle Release (voir tag le plus récent). Dépôt TOUJOURS PUBLIC : Cheikh doit le remettre en privé.
+
+## 29 nov. — Espace Cody (1re fonction « mieux que VS Code »)
+- Extension intégrée `extensions/cody-space` (JS simple, sans compilation) : arborescence de fichiers de l'ordinateur (références, rien copié/supprimé), 9 affichages, courbes de langages (6 types), organisation intelligente avec annulation, doublons, introuvables, copie sans écrasement, export/import.
+- Tests : phase 13 (calcul + courbes + vrai éditeur) VERTS ; version installée (Release test-26) contient l'extension et l'icône ; mémoire Windows 1107 Mo.
+- Failles trouvées et corrigées pendant les tests : type de courbe imposé par la page (`__proto__`), nom renommé utilisé pour la copie/le langage, import acceptant des adresses http/command.
+- Dépôt TOUJOURS PUBLIC : Cheikh doit le remettre en privé (Settings > Danger Zone). Quota Actions gratuit revient le 1er déc.
+- Prochaine étape : Cheikh essaie test-26 puis donne les fonctionnalités suivantes.

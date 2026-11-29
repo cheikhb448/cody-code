@@ -275,3 +275,10 @@ Son tableau « État actuel » en haut est **resté figé à la phase 4** et son
 
 ## Mise à jour du 20 nov.
 Dépôt public temporairement (quota Actions gratuit épuisé). Tout est vert sur le commit 25d4763 (web, Windows, Linux, 0 erreur TypeScript, 55/55 commandes essentielles). Release test-24. Prénom retiré des réglages par défaut. Le dépôt doit être remis en privé par Cheikh (je n'ai pas le droit de changer ce réglage). Reste : fonctions souhaitées manquantes (voir Reprise.md), puis les idées de Cheikh pour dépasser VS Code.
+
+## 29 nov. — Espace Cody (1re fonction « mieux que VS Code »)
+- Extension intégrée `extensions/cody-space` (JS simple, sans compilation) : arborescence de fichiers de l'ordinateur (références, rien copié/supprimé), 9 affichages, courbes de langages (6 types), organisation intelligente avec annulation, doublons, introuvables, copie sans écrasement, export/import.
+- Tests : phase 13 (calcul + courbes + vrai éditeur) VERTS ; version installée (Release test-26) contient l'extension et l'icône ; mémoire Windows 1107 Mo.
+- Failles trouvées et corrigées pendant les tests : type de courbe imposé par la page (`__proto__`), nom renommé utilisé pour la copie/le langage, import acceptant des adresses http/command.
+- Dépôt TOUJOURS PUBLIC : Cheikh doit le remettre en privé (Settings > Danger Zone). Quota Actions gratuit revient le 1er déc.
+- Prochaine étape : Cheikh essaie test-26 puis donne les fonctionnalités suivantes.
