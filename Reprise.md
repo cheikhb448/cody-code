@@ -199,3 +199,13 @@ Légende : ✅ fait et vérifié · 🚧 en cours · ⬜ à faire · ⛔ bloqué
 - Failles trouvées et corrigées pendant les tests : type de courbe imposé par la page (`__proto__`), nom renommé utilisé pour la copie/le langage, import acceptant des adresses http/command.
 - Dépôt TOUJOURS PUBLIC : Cheikh doit le remettre en privé (Settings > Danger Zone). Quota Actions gratuit revient le 1er déc.
 - Prochaine étape : Cheikh essaie test-26 puis donne les fonctionnalités suivantes.
+
+
+## 2 déc. — Nettoyage des traces de VS Code + menu Aide (demande du 1er déc.)
+- `build/cody/brand-text.mjs` remplace maintenant « VS Code » / « Visual Studio Code » aussi dans le code de l'interface (`out/**/*.js`), dans les extensions intégrées (JS, README, package.json) et recalcule les sommes de contrôle de `product.json` (sinon alerte « installation corrompue »). Les thèmes « VS Code Dark/Light » et les noms « … - Insiders » ne sont pas touchés. Phrases « Approuvé par Microsoft », « Parcourir Microsoft Marketplace », « service en ligne Microsoft » nettoyées ; lien « signaler un bug » → dépôt Cody.
+- `product.json` : `cody.assistant.userName` vide ; ajout `documentationUrl`, `requestFeatureUrl` (menu Aide : Documentation, Proposer une fonctionnalité).
+- `helpActions.ts` : nouvelle entrée « Signaler un problème » (ouvre les tickets du dépôt) ; retrait de « Ask @vscode » ; `chatSetupContributions.ts` : plus de « Utiliser les fonctionnalités d'IA avec Copilot gratuitement… » dans la palette.
+- Archives : dossier racine renommé `Cody-Code-linux-x64` / `Cody-Code-win32-x64`.
+- Test `phase8-bureau.mjs` : vérifie 0 « VS Code » (textes + code), pas d'alerte de corruption, menu Aide complet, pas de Copilot dans la palette.
+- Audit « pannes » (app lancée sous xvfb) : aucun plantage, journaux propres (seule trace : « tunnel » de Microsoft non configuré, sans effet visible). Limites connues restantes : identifiants d'éditeur « vscode »/« ms-vscode » des extensions intégrées (non modifiables sans casser les extensions), Remote SSH/WSL et Settings Sync = services Microsoft absents.
+- Commit e35d844e ; construction + paquets lancés ; à vérifier puis Release.
