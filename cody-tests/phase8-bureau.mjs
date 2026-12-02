@@ -84,6 +84,42 @@ try {
   verifier(await page.locator('[aria-label*="Espace Cody"]').count() >= 1, 'l\'icône « Espace Cody » est dans la barre d\'activités de la version installée');
   verifier(!/\bExplorer\b/i.test(texte) && !/Restricted Mode/.test(texte), 'plus de texte anglais d\'origine (Explorer, Restricted Mode)');
   verifier(/mode restreint/i.test(texte), 'bandeau « mode restreint » en français');
+  // Traces de VS Code / Microsoft : plus rien de visible
+  const app_ = `${racine}/resources/app`;
+  const nls = JSON.parse(fs.readFileSync(`${app_}/out/nls.messages.json`, 'utf8'));
+  const restantsNls = nls.filter(t => typeof t === 'string' && /VS Code|Visual Studio Code|Code - OSS/.test(t));
+  verifier(restantsNls.length === 0, `aucun « VS Code » dans les textes de l'interface (${restantsNls.length} restant(s) ${restantsNls.slice(0, 2).map(t => JSON.stringify(t.slice(0, 60))).join(' ')})`);
+  const gros = fs.readFileSync(`${app_}/out/vs/workbench/workbench.desktop.main.js`, 'utf8');
+  const restantsJs = (gros.match(/VS Code(?! (?:Dark|Light|High))|Visual Studio Code(?! - Insiders)/g) || []).length;
+  verifier(restantsJs === 0, `aucun « VS Code » dans le code de l'interface (${restantsJs} restant(s))`);
+  verifier(!/corrompu|corrupt/i.test(texte), 'pas d\'alerte « installation corrompue » (sommes de contrôle à jour)');
+  verifier(!/Microsoft/i.test(texte), 'aucun « Microsoft » à l\'écran au démarrage');
+  const aide = (produit.documentationUrl && produit.requestFeatureUrl && produit.reportIssueUrl);
+  verifier(!!aide, 'adresses d\'aide (documentation, suggestion, problème) renseignées');
+  // Menu Aide complet
+  try {
+    await page.keyboard.press('Escape');
+    await page.click('[aria-label="Menu de l\'application"]');
+    await page.waitForTimeout(800);
+    await page.click('.monaco-menu .action-label:has-text("Aide")');
+    await page.waitForTimeout(800);
+    const entrees = await page.$$eval('.monaco-menu .action-item', els => els.map(e => e.innerText.replace(/\s+/g, ' ').trim()).filter(Boolean));
+    log('menu Aide : ' + entrees.join(' | '));
+    verifier(entrees.some(t => /Documentation/i.test(t)), 'menu Aide : Documentation');
+    verifier(entrees.some(t => /Signaler un problème/i.test(t)), 'menu Aide : Signaler un problème');
+    verifier(entrees.some(t => /demandes? de fonctionnalit|proposer une fonctionnalit/i.test(t)), 'menu Aide : proposer une fonctionnalité');
+    verifier(entrees.some(t => /licence/i.test(t)), 'menu Aide : licence');
+    verifier(!entrees.some(t => /@vscode|Copilot|Microsoft/i.test(t)), 'menu Aide : aucune entrée VS Code / Copilot');
+    await page.keyboard.press('Escape'); await page.keyboard.press('Escape');
+  } catch (e) { verifier(false, 'menu Aide inaccessible : ' + String(e.message).slice(0, 100)); }
+  // Palette : aucune proposition Copilot
+  try {
+    await page.keyboard.press('Control+Shift+P'); await page.waitForTimeout(500);
+    await page.keyboard.type('>Copilot'); await page.waitForTimeout(1500);
+    const lignes = await page.$$eval('.quick-input-list .monaco-list-row', els => els.map(e => e.innerText.replace(/\s+/g, ' ').trim()));
+    verifier(lignes.every(t => !/gratuitement|for free/i.test(t)), `palette : pas de « Utiliser Copilot gratuitement » (${lignes.length} résultat(s))`);
+    await page.keyboard.press('Escape');
+  } catch (e) { log('palette ignorée : ' + String(e.message).slice(0, 100)); }
   // Stabilité : quelques actions simples, puis on vérifie que rien n'a planté et on mesure la mémoire
   let plantage = null;
   page.on('crash', () => { plantage = 'la fenêtre a planté'; });

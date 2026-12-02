@@ -112,7 +112,7 @@ jobs:
       - name: Archiver la version Linux
         run: |
           cd "$(dirname "$GITHUB_WORKSPACE")"
-          tar -czf "$GITHUB_WORKSPACE/cody-code-linux-x64.tar.gz" VSCode-linux-x64
+          tar -czf "$GITHUB_WORKSPACE/cody-code-linux-x64.tar.gz" --transform 's,^VSCode-linux-x64,Cody-Code-linux-x64,' VSCode-linux-x64
           ls -lh "$GITHUB_WORKSPACE/cody-code-linux-x64.tar.gz"
 
       - name: Publier les captures d'écran (branche ci-captures)
@@ -261,7 +261,7 @@ jobs:
         if: always()
         run: |
           cd "$(dirname "$GITHUB_WORKSPACE")"
-          powershell -NoProfile -Command "Compress-Archive -Path VSCode-win32-x64 -DestinationPath '$GITHUB_WORKSPACE/cody-code-win32-x64.zip'"
+          powershell -NoProfile -Command "Rename-Item VSCode-win32-x64 Cody-Code-win32-x64; Compress-Archive -Path Cody-Code-win32-x64 -DestinationPath '$GITHUB_WORKSPACE/cody-code-win32-x64.zip'"
           ls -la "$GITHUB_WORKSPACE/cody-code-win32-x64.zip"
 
       - name: Publier les captures d'écran Windows (branche ci-captures-win)

@@ -31,6 +31,8 @@
 	"linuxDesktopName": "com.codycode.CodyCode",
 	"linuxIconName": "cody-code",
 	"licenseFileName": "LICENSE.txt",
+	"documentationUrl": "https://github.com/cheikhb448/cody-code#readme",
+	"requestFeatureUrl": "https://github.com/cheikhb448/cody-code/issues/new",
 	"reportIssueUrl": "https://github.com/cheikhb448/cody-code/issues/new",
 	"nodejsArtifactFeed": "",
 	"electronArtifactFeed": "",
@@ -163,7 +165,7 @@
 	"onboardingKeymaps": [
 		{
 			"id": "vscode",
-			"label": "VS Code",
+			"label": "Cody Code",
 			"description": "Default keyboard mapping"
 		},
 		{

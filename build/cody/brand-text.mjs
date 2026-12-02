@@ -7,14 +7,29 @@
  *  Licence MIT (voir LICENSE.txt à la racine).
  *--------------------------------------------------------------------------------------------*/
 import { readFileSync, writeFileSync, readdirSync, existsSync, statSync } from 'node:fs';
-import { join, resolve } from 'node:path';
+import { join, resolve, dirname } from 'node:path';
+import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
+
+// Textes ajoutés par Cody Code (absents du paquet de langue de Microsoft) : traduits ici.
+const FRANCAIS = {
+	'Report a Problem': 'Signaler un problème',
+	'&&Report a Problem': 'Signaler un &&problème',
+};
 
 export function marque(texte) {
 	if (typeof texte !== 'string') { return texte; }
+	if (Object.prototype.hasOwnProperty.call(FRANCAIS, texte)) { return FRANCAIS[texte]; }
 	return texte
 		.replace(/\ba Microsoft online service\b/g, 'an online service')
 		.replace(/\bMicrosoft online service\b/g, 'online service')
+		.replace(/\bservice en ligne (?:de |d[’'])?Microsoft\b/g, 'service en ligne')
+		.replace(/\bservice Microsoft\b/g, 'service en ligne')
+		.replace(/\b(Approuvée?|approuvée?) par Microsoft\b/g, '$1 par Cody Code')
+		.replace(/\bParcourir Microsoft Marketplace\b/g, 'Parcourir le catalogue d’extensions')
+		.replace(/\bBrowse Microsoft Marketplace\b/g, 'Browse the extensions catalog')
+		.replace(/[\s\u00a0\u202f]+(?:de|from)[\s\u00a0\u202f]+(?:«[\s\u00a0\u202f]*Microsoft[\s\u00a0\u202f]*»|'Microsoft')/g, '')
+		.replace(/https:\/\/github\.com\/microsoft\/vscode\/wiki\/Submitting-Bugs-and-Suggestions/g, 'https://github.com/cheikhb448/cody-code/issues')
 		.replace(/\bVisual Studio Code\b/g, 'Cody Code')
 		.replace(/\bCode - OSS\b/g, 'Cody Code')
 		.replace(/\bVS Code\b/g, 'Cody Code')
@@ -76,6 +91,59 @@ export function marquerExtensions(dossier) {
 	return { fichiers, changes };
 }
 
+/**
+ * Remplacement dans le code (bundles .js, schémas, fichiers d'aide) : mêmes noms propres, mais on
+ * garde intacts les identifiants techniques (thèmes « VS Code Dark/Light/High », « ... - Insiders »).
+ */
+export function marqueCode(texte) {
+	return texte
+		.replace(/(?:\b|(?<=\\[nrt]))Visual Studio Code(?! - Insiders)\b/g, 'Cody Code')
+		.replace(/(?:\b|(?<=\\[nrt]))VS Code(?! (?:Dark|Light|High)\b)\b/g, 'Cody Code');
+}
+
+const EXTENSIONS_TEXTE = /\.(js|mjs|cjs|json|md|html|txt)$/i;
+const IGNORER = /(^|[\\/])(node_modules|syntaxes|snippets|test|tests|fixtures)([\\/]|$)|\.tmLanguage\.json$|\.tmTheme$|\.map$/i;
+
+function* fichiersTexte(dossier) {
+	if (!existsSync(dossier)) { return; }
+	for (const nom of readdirSync(dossier)) {
+		const chemin = join(dossier, nom);
+		if (IGNORER.test(nom)) { continue; }
+		let st; try { st = statSync(chemin); } catch { continue; }
+		if (st.isDirectory()) { yield* fichiersTexte(chemin); }
+		else if (EXTENSIONS_TEXTE.test(nom) && st.size < 200 * 1024 * 1024) { yield chemin; }
+	}
+}
+
+/** Traite tous les fichiers texte d'un dossier. Retourne le nombre de fichiers modifiés. */
+export function marquerDossier(dossier) {
+	let fichiers = 0;
+	for (const f of fichiersTexte(dossier)) {
+		const avant = readFileSync(f, 'utf-8');
+		if (!/VS Code|Visual Studio Code/.test(avant)) { continue; }
+		const apres = marqueCode(avant);
+		if (apres !== avant) { writeFileSync(f, apres, 'utf-8'); fichiers++; }
+	}
+	return fichiers;
+}
+
+/** Les sommes de contrôle de product.json doivent suivre les fichiers modifiés (sinon « installation corrompue »). */
+export function recalculerSommes(appDir) {
+	const chemin = join(appDir, 'product.json');
+	if (!existsSync(chemin)) { return 0; }
+	const produit = JSON.parse(readFileSync(chemin, 'utf-8'));
+	if (!produit.checksums) { return 0; }
+	let n = 0;
+	for (const [fichier, ancienne] of Object.entries(produit.checksums)) {
+		const f = join(appDir, 'out', fichier);
+		if (!existsSync(f)) { continue; }
+		const somme = createHash('sha256').update(readFileSync(f)).digest('base64').replace(/=+$/, '');
+		if (somme !== ancienne) { produit.checksums[fichier] = somme; n++; }
+	}
+	if (n) { writeFileSync(chemin, JSON.stringify(produit, null, '\t') + '\n', 'utf-8'); }
+	return n;
+}
+
 if (process.argv[1] && fileURLToPath(import.meta.url) === resolve(process.argv[1])) {
 	const out = process.argv[2] ? resolve(process.argv[2]) : undefined;
 	const ext = process.argv[3] ? resolve(process.argv[3]) : undefined;
@@ -86,5 +154,8 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === resolve(process.argv[1
 		if (existsSync(f)) { const n = marquerFichierNls(f); console.log(`${nom} : ${n} texte(s) renommé(s)`); total += n; }
 	}
 	if (ext) { const r = marquerExtensions(ext); console.log(`extensions : ${r.changes} fichier(s) modifié(s) sur ${r.fichiers}`); total += r.changes; }
+	const nc = marquerDossier(out); console.log(`code de l'interface : ${nc} fichier(s) modifié(s)`); total += nc;
+	if (ext) { const ne = marquerDossier(ext); console.log(`fichiers des extensions : ${ne} fichier(s) modifié(s)`); total += ne; }
+	const ns = recalculerSommes(dirname(out)); console.log(`sommes de contrôle mises à jour : ${ns}`);
 	console.log(`Noms VS Code / Microsoft remplacés : ${total}`);
 }
