@@ -107,7 +107,7 @@ try {
     log('menu Aide : ' + entrees.join(' | '));
     verifier(entrees.some(t => /Documentation/i.test(t)), 'menu Aide : Documentation');
     verifier(entrees.some(t => /Signaler un problème/i.test(t)), 'menu Aide : Signaler un problème');
-    verifier(entrees.some(t => /demandes? de fonctionnalit|proposer une fonctionnalit/i.test(t)), 'menu Aide : proposer une fonctionnalité');
+    verifier(entrees.some(t => /requêtes? de fonctionnalit|demandes? de fonctionnalit|proposer une fonctionnalit/i.test(t)), 'menu Aide : proposer une fonctionnalité');
     verifier(entrees.some(t => /licence/i.test(t)), 'menu Aide : licence');
     verifier(!entrees.some(t => /@vscode|Copilot|Microsoft/i.test(t)), 'menu Aide : aucune entrée VS Code / Copilot');
     await page.keyboard.press('Escape'); await page.keyboard.press('Escape');

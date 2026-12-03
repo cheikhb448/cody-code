@@ -115,9 +115,13 @@ try {
     const onglet = await page.locator('.tabs-container .tab', { hasText: 'Statistiques' }).count();
     verifier(onglet >= 1, 'l’onglet « Statistiques de l’Espace Cody » s’ouvre');
     let svg = 0, boutons = 0, cadre = null;
-    for (const f of page.frames()) {
-      try { const n = await f.locator('.graphe svg').count(); if (n) { svg = n; boutons = await f.locator('#types button').count(); cadre = f; break; } } catch { /* cadre fermé */ }
+    for (let essaiN = 0; essaiN < 30 && !svg; essaiN++) { // le panneau peut mettre du temps à s'afficher sur un PC lent
+      for (const f of page.frames()) {
+        try { const n = await f.locator('.graphe svg').count(); if (n) { svg = n; boutons = await f.locator('#types button').count(); cadre = f; break; } } catch { /* cadre fermé */ }
+      }
+      if (!svg) { await page.waitForTimeout(1000); }
     }
+    if (!svg) { await page.screenshot({ path: '/tmp/cody-logs/p13-stats-echec.png' }).catch(() => { }); }
     verifier(svg >= 1, 'la courbe est dessinée dans le panneau (' + svg + ' graphique, ' + boutons + ' types de courbe)');
     if (cadre) {
       const legende = await cadre.locator('ul.legende li').allInnerTexts();
