@@ -208,4 +208,5 @@ Légende : ✅ fait et vérifié · 🚧 en cours · ⬜ à faire · ⛔ bloqué
 - Archives : dossier racine renommé `Cody-Code-linux-x64` / `Cody-Code-win32-x64`.
 - Test `phase8-bureau.mjs` : vérifie 0 « VS Code » (textes + code), pas d'alerte de corruption, menu Aide complet, pas de Copilot dans la palette.
 - Audit « pannes » (app lancée sous xvfb) : aucun plantage, journaux propres (seule trace : « tunnel » de Microsoft non configuré, sans effet visible). Limites connues restantes : identifiants d'éditeur « vscode »/« ms-vscode » des extensions intégrées (non modifiables sans casser les extensions), Remote SSH/WSL et Settings Sync = services Microsoft absents.
-- Commit e35d844e ; construction + paquets lancés ; à vérifier puis Release.
+- **Leçon :** ne JAMAIS modifier les fichiers `.html` / `webview/browser/pre/` (empreinte de sécurité) : une 1re version cassait tous les panneaux web ; le test de panneau web (`phase8`) l'empêche de revenir.
+- **Résultat : tout vert** (web + Linux + Windows), Release **test-29**. 0 « VS Code » dans les textes et le code, menu Aide complet, plus de Copilot dans la palette.

@@ -149,3 +149,10 @@ Cody Code est basé sur [Code - OSS](https://github.com/microsoft/vscode), publi
 - ✅ Icônes colorées avec les vrais logos (Python, PDF, Docker, dossiers…) — Material Icon Theme intégré, testé sur Windows et Linux
 - ✅ Couleurs du code variées (15 couleurs, mots-clés violets/bleus, chaînes orange…) — testé
 - ✅ Installateur « CodyCodeSetup.exe », sans page de licence ; mentions légales gardées dans le dossier du logiciel
+
+
+## 9ter. Nettoyage VS Code / Microsoft + menu Aide (2 déc.) — ✅ testé (Release test-29)
+- ✅ Plus aucun « VS Code » visible (textes, code, extensions intégrées), sommes de contrôle à jour, panneaux web OK
+- ✅ Menu Aide : Documentation, Proposer une fonctionnalité, Signaler un problème, Licence
+- ✅ Plus de proposition Copilot ni « @vscode »
+- ⚠️ Restent : identifiants d'éditeur « vscode » des extensions intégrées ; Remote SSH/WSL et Settings Sync (services Microsoft)
