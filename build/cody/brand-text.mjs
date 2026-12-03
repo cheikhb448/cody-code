@@ -101,8 +101,9 @@ export function marqueCode(texte) {
 		.replace(/(?:\b|(?<=\\[nrt]))VS Code(?! (?:Dark|Light|High)\b)\b/g, 'Cody Code');
 }
 
-const EXTENSIONS_TEXTE = /\.(js|mjs|cjs|json|md|html|txt)$/i;
-const IGNORER = /(^|[\\/])(node_modules|syntaxes|snippets|test|tests|fixtures)([\\/]|$)|\.tmLanguage\.json$|\.tmTheme$|\.map$/i;
+// Pas de .html : certains contiennent des scripts protégés par une empreinte (CSP) — les modifier casserait les panneaux web.
+const EXTENSIONS_TEXTE = /\.(js|mjs|cjs|json|md|txt)$/i;
+const IGNORER = /(^|[\\/])(node_modules|syntaxes|snippets|test|tests|fixtures|pre)([\\/]|$)|\.tmLanguage\.json$|\.tmTheme$|\.map$/i;
 
 function* fichiersTexte(dossier) {
 	if (!existsSync(dossier)) { return; }

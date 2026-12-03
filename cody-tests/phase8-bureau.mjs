@@ -112,6 +112,21 @@ try {
     verifier(!entrees.some(t => /@vscode|Copilot|Microsoft/i.test(t)), 'menu Aide : aucune entrée VS Code / Copilot');
     await page.keyboard.press('Escape'); await page.keyboard.press('Escape');
   } catch (e) { verifier(false, 'menu Aide inaccessible : ' + String(e.message).slice(0, 100)); }
+  // Un panneau web (webview) s'affiche vraiment : on ouvre les statistiques de l'Espace Cody
+  try {
+    await page.keyboard.press('Control+Shift+P'); await page.waitForTimeout(500);
+    await page.keyboard.type('>Espace Cody: Afficher les statistiques'); await page.waitForTimeout(1500);
+    await page.keyboard.press('Enter');
+    let vu = false;
+    for (let i = 0; i < 25 && !vu; i++) {
+      for (const f of page.frames()) {
+        try { if (await f.locator('text=Statistiques de l’Espace Cody').count()) { vu = true; break; } } catch { /* cadre fermé */ }
+      }
+      if (!vu) { await page.waitForTimeout(1000); }
+    }
+    verifier(vu, 'un panneau web (webview) s\'affiche : statistiques de l\'Espace Cody');
+    await page.keyboard.press('Control+w');
+  } catch (e) { verifier(false, 'panneau web : ' + String(e.message).slice(0, 100)); }
   // Palette : aucune proposition Copilot
   try {
     await page.keyboard.press('Control+Shift+P'); await page.waitForTimeout(500);
