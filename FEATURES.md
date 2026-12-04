@@ -34,7 +34,7 @@ Cody Code est un éditeur de code basé sur le code open source de VS Code (« C
 - ✅ Prise en charge des langages via le protocole LSP — testé automatiquement, version web (phase 5)
 
 ## 3. Explorateur et navigation
-- ✅ Explorateur de fichiers (créer, renommer, déplacer, supprimer) — testé (déplacement par glisser-déposer ; couper/coller dans l'explorateur ne déplace pas encore) (phase 5)
+- ✅ Explorateur de fichiers (créer, renommer, déplacer par glisser-déposer ou couper/coller, supprimer) — testé (phase 5 ; couper/coller testé sur la version installée Linux, phase 14)
 - ✅ Ouverture de dossiers et d'espaces de travail multiples — testé automatiquement, version web (phase 5)
 - ✅ Recherche globale dans le projet — testé automatiquement, version web (phase 5)
 - ✅ Accès rapide aux fichiers et à la palette de commandes (Ctrl+P / Ctrl+Shift+P) — testé automatiquement, version web (phase 5)
@@ -57,7 +57,7 @@ Cody Code est un éditeur de code basé sur le code open source de VS Code (« C
 ## 6. Exécution et débogage
 - ✅ Lancer et déboguer un programme — testé avec Node.js (phase 5)
 - ✅ Points d'arrêt (simples, conditionnels) — testé automatiquement, version web (phase 5)
-- ✅ Pile d'appels et variables — 🚧 expressions surveillées pas encore testées — testé automatiquement, version web (phase 5)
+- ✅ Pile d'appels, variables et expressions surveillées — testé (phases 5 et 14)
 - ✅ Console de débogage — testé automatiquement, version web (phase 5)
 - ✅ Configurations de lancement (`launch.json`) — testé automatiquement, version web (phase 5)
 - ✅ Tâches (`tasks.json`) — testé automatiquement, version web (phase 5)
@@ -72,7 +72,7 @@ Cody Code est un éditeur de code basé sur le code open source de VS Code (« C
 - ✅ Paramètres (interface graphique + `settings.json`, qui s'ouvre dans une fenêtre flottante) — testé automatiquement, version web (phase 5)
 - ✅ Raccourcis clavier personnalisables — testé automatiquement, version web (phase 5)
 - ✅ Thèmes de couleurs (thème sombre Cody par défaut, clair disponible) — couleurs vérifiées automatiquement (phase 3)
-- ⬜ Profils d'utilisateur
+- ✅ Profils d'utilisateur (création testée sur la version installée Linux, phase 14 ; import testé en phase 12)
 - ⬜ Synchronisation des paramètres (service Microsoft impossible ; alternative prévue : export du profil vers un gist GitHub)
 - ✅ Langue de l'interface : français affiché automatiquement (testé sur la version web ET sur la version installée Windows ; une partie des textes reste en anglais, voir notes) (phases 3 et 11)
 
@@ -109,12 +109,12 @@ Un espace où l'on range des fichiers et dossiers de son ordinateur, sans rien c
 - ✅ Emmet (écriture rapide HTML/CSS) — testé automatiquement, version web (phase 5)
 - ✅ Éditeur de notebooks (ouverture d'un .ipynb) — testé automatiquement, version web (phase 5)
 - ✅ Aperçu Markdown — testé automatiquement, version web (phase 5)
-- ✅ Mode sans distraction (Zen) — 🚧 plein écran non testé — testé automatiquement, version web (phase 5)
+- ✅ Mode sans distraction (Zen), plein écran compris — testé (phases 5 et 14)
 - ✅ Espaces de travail de confiance (Workspace Trust)
 - ⬜ Développement à distance (SSH, conteneurs, WSL)
 
 ## 12. Accessibilité et sécurité
-- ⬜ Compatibilité lecteurs d'écran
+- 🚧 Compatibilité lecteurs d'écran — mode dédié et aide (Alt+F1) vérifiés à la main sur la version installée Linux ; pas encore essayé avec un vrai lecteur d'écran
 - ✅ Contraste élevé — testé automatiquement, version web (phase 5)
 - ✅ Mode restreint pour dossiers non fiables — testé automatiquement (phase 7)
 - ✅ Télémétrie désactivée par défaut — aucun contact Microsoft vérifié (phase 7)
@@ -141,8 +141,8 @@ Cody Code est basé sur [Code - OSS](https://github.com/microsoft/vscode), publi
 - ✅ Recherche qui ignore node_modules, dist, .next, .venv… — testé ; la surveillance des fichiers ignore les mêmes dossiers
 - ✅ Aucune IA imposée (pas de Copilot, jamais d'envoi sans accord)
 - ✅ Télémétrie coupée, pas de mise à jour automatique qui change l'interface
-- ⬜ Terminal sans suggestions intempestives, mémoire de TypeScript limitée (PC modestes) — réglages par défaut posés, à confirmer
-- 🚧 Mode « PC modeste » (commande + suggestion automatique ≤ 4 Go) — code envoyé, pas encore testé
+- ✅ Terminal sans suggestions intempestives (réglage vérifié à la main), mémoire de TypeScript limitée à 1536 Mo (testé, phase 14)
+- ✅ Mode « PC modeste » (activer / désactiver, les réglages personnels reviennent) — testé (phase 14) ; la suggestion automatique ≤ 4 Go reste à confirmer sur un vrai PC
 - ✅ Connexion à un compte GitHub par jeton personnel (sans service Microsoft) — fenêtre d'aide, saisie masquée, logique testée (phase 11) ; connexion avec un vrai compte pas encore essayée
 - ✅ Menu ☰, boutons de disposition, terminal ouvrable depuis le menu Terminal, plus de sélecteur de dossier ni de mini-logo en haut — testé (phase 11) ; menus complets, 55/55 commandes essentielles de VS Code présentes (phase 12)
 - ✅ Plus aucun nom « VS Code » / « Microsoft » dans les textes de l'éditeur — testé (phase 12) ; restent : liens d'aide et mentions légales (obligatoires)

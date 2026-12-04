@@ -7,7 +7,15 @@
 
 ---
 
-## ⚠️ Mise à jour du 17 nov. 2026 (lire avant le reste)
+## 4 déc. (soir) — Fin des points « à confirmer » (test-30)
+- Vérifiés sur la version installée : couper/coller de l'explorateur (marchait déjà), expressions surveillées, Zen plein écran, profils, mémoire TypeScript, terminal sans suggestions. Titre de l'assistant non tronqué à 1366 et 1024 px ; plus de « Hello » ni « Layout » dans la barre d'état.
+- Bug trouvé et corrigé : désactiver le mode « PC modeste » effaçait les réglages personnels (`codyLightMode.contribution.ts` : valeurs notées à l'activation, rendues à la désactivation ; un réglage changé à la main entre-temps est gardé).
+- Nouveau test `cody-tests/phase14-bureau.mjs` (job Linux de `cody-package.yml`, qui se déclenche aussi sur `contrib/cody/**`).
+- Commit `259c6b84` : web + paquets VERTS, TypeScript 0 erreur, Release **test-30** ; phases 8 et 14 rejouées en local sur test-30 : OK. Seul avertissement : le `.deb` facultatif (téléchargement refusé), déjà présent avant.
+- Dépôt TOUJOURS PUBLIC (Cheikh doit le remettre en privé).
+- §13-E ci-dessous : il ne reste que synchronisation des paramètres, développement à distance, lecteur d'écran réel, onglets stylisés, macOS.
+
+## ⚠️ Mise à jour du 17 nov. 2026 (ancienne)
 
 - **GitHub Actions est bloqué** (compte : paiement échoué / limite de dépense). Rien ne se construit tant que Cheikh n'a pas choisi : dépôt public (gratuit), limite de dépense, ou attendre. Voir `Reprise.md`.
 - Code envoyé (commit `6d907c2b`, branche `cody-main`) mais **pas encore testé en entier ni empaqueté** : barre du haut nettoyée (plus de dossier ni petite icône), menu ☰ et boutons de disposition affichés, connexion GitHub par jeton (`extensions/cody-github-auth`, remplace `github-authentication` et `microsoft-authentication`, exclues du paquet), noms VS Code/Microsoft remplacés dans les textes à la construction (`build/cody/brand-text.mjs`), mode « PC modeste » (commande + suggestion si ≤ 4 Go), barre d'état avec problèmes et position du curseur.
@@ -227,7 +235,7 @@ Releases (pré-versions) sur `cheikhb448/cody-code` : `test-11`, `test-12`, **`t
 Réponses en direct (flux) ; onglet **Codebase** (analyse du projet entier) ; **envoi d'images** ; pièces jointes complètes ; choix simple d'un service d'IA pour un débutant (aujourd'hui il faut configurer à la main) ; prénom « Salut Cheikh » : actuellement un réglage `cody.assistant.userName`.
 
 ### E. Cases ⬜ de `FEATURES.md` (prévues, pas faites)
-Profils d'utilisateur · Synchronisation des paramètres (sans service Microsoft) · Développement à distance (SSH, conteneurs, WSL) · Compatibilité lecteurs d'écran · onglets stylisés · confirmation terminal/TypeScript · **macOS** · expressions surveillées du débogueur · plein écran du mode Zen · couper/coller dans l'explorateur (ne déplace pas encore).
+Synchronisation des paramètres (sans service Microsoft) · Développement à distance (SSH, conteneurs, WSL) · Essai avec un vrai lecteur d'écran · onglets stylisés · **macOS**.
 
 ### F. Connexion GitHub
 - `github-authentication` utilise l'identifiant OAuth de Microsoft → **ne pas l'utiliser**. Cody est vu comme « client non pris en charge » → flux par **jeton personnel (PAT)**. À tester de bout en bout, puis écrire une explication simple pour Cheikh (comment créer un jeton ; **ne jamais le coller dans le chat**).

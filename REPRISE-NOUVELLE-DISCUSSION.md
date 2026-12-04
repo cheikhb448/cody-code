@@ -26,11 +26,11 @@
 
 ## 3. ÉTAT EXACT AU 4 DÉC. 2026
 
-- **Dernier commit de code vert : `4abbc5ff`** (branche `cody-main`) ; dernier commit de suivi : `610f7dd0`.
-- Les deux workflows sont **VERTS** sur ce commit : web (TypeScript 0 erreur, toutes les phases de test OK) + paquets Linux + Windows.
-- **Version installable à donner à Cheikh : Release `test-29`** (fichiers : `CodyCodeSetup.exe`, `cody-code-win32-x64.zip`, `cody-code-linux-x64.tar.gz`). ⚠️ **`test-28` est CASSÉE** (les panneaux web comme les statistiques ne s'affichent pas) : ne pas la lui conseiller. Pas de macOS.
+- **Dernier commit de code vert : `259c6b84`** (branche `cody-main`).
+- Les deux workflows sont **VERTS** sur ce commit : web (TypeScript 0 erreur) + paquets Linux + Windows.
+- **Version installable à donner à Cheikh : Release `test-30`** (fichiers : `CodyCodeSetup.exe`, `cody-code-win32-x64.zip`, `cody-code-linux-x64.tar.gz`). ⚠️ `test-28` est cassée. Pas de macOS.
 - **Le dépôt est TOUJOURS PUBLIC** (réglage qu'il a fait lui-même pour avoir des minutes Actions gratuites ; il avait accepté « public pendant les tests, puis privé »). **Je ne peux pas le changer** (bloqué) : c'est **à Cheikh** de le remettre en privé : GitHub → dépôt → Settings → tout en bas « Danger Zone » → « Change visibility » → Private. **Rappelle-le-lui en une phrase.** (Le quota gratuit de 2000 min/mois s'est remis à zéro le 1er déc., donc le privé refonctionne maintenant, mais lui dire de surveiller.)
-- **Cheikh n'a pas encore installé/essayé test-29** (il voulait d'abord que les traces de VS Code et les pannes soient corrigées avant installation).
+- **Cheikh n'a pas encore installé/essayé test-30.** Le 4 déc. au soir : points « à confirmer » vérifiés, bug du mode PC modeste corrigé, test `phase14-bureau.mjs` ajouté.
 
 ## 4. Ce qui a été fait récemment (ne pas refaire)
 
@@ -59,10 +59,10 @@
 
 ## 6. CE QUI RESTE À FAIRE — dans cet ordre
 
-1. **Dire à Cheikh (1–2 phrases)** : « test-29 est prête (traces de VS Code retirées, menu Aide complet, plus de Copilot). Installe-la et dis-moi ce qui ne va pas ; et remets le dépôt en privé (Settings → Danger Zone). » **Ne pas relancer de gros travaux avant son retour d'essai, sauf demande.**
+1. **Dire à Cheikh (1–2 phrases)** : « test-30 est prête. Installe-la et dis-moi ce qui ne va pas ; et remets le dépôt en privé (Settings → Danger Zone). » **Ne pas relancer de gros travaux avant son retour d'essai, sauf demande.**
 2. **Nouvelles fonctions « mieux que VS Code »** : Cheikh a dit qu'il en donnerait d'autres après l'Espace Cody. Les lui **demander en une phrase** (ou prendre celles qu'il envoie) et les réaliser avec la méthode habituelle : code → push sur `cody-main` → tests ajoutés dans `cody-tests/` → cycle GitHub vert → Release → `FEATURES.md` → rapport court.
 3. **Ce qu'il signale après installation** (pannes, textes anglais, traces restantes) : reproduire avec l'app extraite (`xvfb-run` + Playwright `_electron`, `--no-sandbox --disable-gpu`), corriger, tester, publier.
-4. **Parité VS Code — éléments restants** (cases ⬜ de `FEATURES.md` / DOSSIER §13-E) : Settings Sync sans service Microsoft, développement à distance, lecteurs d'écran, couper/coller dans l'explorateur, expressions surveillées du débogueur, plein écran Zen, etc.
+4. **Parité VS Code — éléments restants** : Settings Sync sans service Microsoft, développement à distance, essai avec un vrai lecteur d'écran, onglets stylisés.
 5. **macOS** : à construire plus tard (runner macOS ; non signé → avertissement Gatekeeper à expliquer).
 6. **Publication GitHub (phase 12)** — **demander l'accord de Cheikh avant tout passage en public définitif** : README complet (captures, installation, limites, « non affilié à Microsoft »), **réécrire `SECURITY.md` et `CONTRIBUTING.md`** (encore ceux de Microsoft), retirer `extensions/copilot` (≈ 62 Mo, exclu des paquets), chasse aux secrets avant publication, vérifier `ThirdPartyNotices.txt`, ajouter un `CHANGELOG`, **vérifier la marque « Cody »** (un produit « Cody » existe chez Sourcegraph : exposer simplement le risque à Cheikh ; nom voulu = « Cody Code »).
 7. **Mises à jour** : `update.mode` = none ; prévoir un moyen simple de mise à jour (GitHub Releases) avant diffusion large.
@@ -87,4 +87,4 @@
 
 ## 9. Première réponse attendue de toi dans la nouvelle discussion
 
-Très courte (3 lignes max) : « J'ai tout repris. Dernière version prête : test-29. Peux-tu l'essayer et me dire ce qui ne va pas, et quelle fonction nouvelle tu veux en premier ? (Pense aussi à remettre le dépôt en privé.) » — puis attendre sa réponse, ou, s'il écrit seulement « Continue », commencer par l'étape 2 du §6 en lui proposant lui-même une première idée simple.
+Très courte (3 lignes max) : « J'ai tout repris. Dernière version prête : test-30. Peux-tu l'essayer et me dire ce qui ne va pas, et quelle fonction nouvelle tu veux en premier ? (Pense aussi à remettre le dépôt en privé.) » — puis attendre sa réponse, ou, s'il écrit seulement « Continue », commencer par l'étape 2 du §6 en lui proposant lui-même une première idée simple.

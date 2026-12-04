@@ -210,3 +210,10 @@ Légende : ✅ fait et vérifié · 🚧 en cours · ⬜ à faire · ⛔ bloqué
 - Audit « pannes » (app lancée sous xvfb) : aucun plantage, journaux propres (seule trace : « tunnel » de Microsoft non configuré, sans effet visible). Limites connues restantes : identifiants d'éditeur « vscode »/« ms-vscode » des extensions intégrées (non modifiables sans casser les extensions), Remote SSH/WSL et Settings Sync = services Microsoft absents.
 - **Leçon :** ne JAMAIS modifier les fichiers `.html` / `webview/browser/pre/` (empreinte de sécurité) : une 1re version cassait tous les panneaux web ; le test de panneau web (`phase8`) l'empêche de revenir.
 - **Résultat : tout vert** (web + Linux + Windows), Release **test-29**. 0 « VS Code » dans les textes et le code, menu Aide complet, plus de Copilot dans la palette.
+
+## 4 déc. (soir) — Fin des points « à confirmer » (test-30)
+- Vérifiés sur la version installée : couper/coller de l'explorateur (marchait déjà), expressions surveillées, Zen plein écran, profils, mémoire TypeScript, terminal sans suggestions. Titre de l'assistant non tronqué à 1366 et 1024 px ; plus de « Hello » ni « Layout » dans la barre d'état.
+- Bug trouvé et corrigé : désactiver le mode « PC modeste » effaçait les réglages personnels (`codyLightMode.contribution.ts` : valeurs notées à l'activation, rendues à la désactivation ; un réglage changé à la main entre-temps est gardé).
+- Nouveau test `cody-tests/phase14-bureau.mjs` (job Linux de `cody-package.yml`, qui se déclenche aussi sur `contrib/cody/**`).
+- Commit `259c6b84` : web + paquets VERTS, TypeScript 0 erreur, Release **test-30** ; phases 8 et 14 rejouées en local sur test-30 : OK. Seul avertissement : le `.deb` facultatif (téléchargement refusé), déjà présent avant.
+- Dépôt TOUJOURS PUBLIC (Cheikh doit le remettre en privé).
