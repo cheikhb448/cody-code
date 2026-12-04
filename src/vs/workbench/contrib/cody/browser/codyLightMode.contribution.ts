@@ -34,6 +34,13 @@ const REGLAGES_MODESTES: Record<string, unknown> = {
 	'typescript.disableAutomaticTypeAcquisition': true
 };
 
+/** Clé de rangement des réglages personnels notés avant d'activer le mode. */
+const CLE_AVANT = 'cody.lightMode.previousValues';
+
+function lireAvant(storageService: IStorageService): Record<string, unknown> | undefined {
+	return storageService.getObject<Record<string, unknown>>(CLE_AVANT, StorageScope.PROFILE);
+}
+
 registerAction2(class CodyEnableLightModeAction extends Action2 {
 	constructor() {
 		super({
@@ -46,6 +53,18 @@ registerAction2(class CodyEnableLightModeAction extends Action2 {
 	async run(accessor: ServicesAccessor): Promise<void> {
 		const configurationService = accessor.get(IConfigurationService);
 		const notificationService = accessor.get(INotificationService);
+		const storageService = accessor.get(IStorageService);
+		// Noter les réglages personnels (une seule fois : un 2e « activer » ne doit pas les remplacer)
+		if (!lireAvant(storageService)) {
+			const avant: Record<string, unknown> = {};
+			for (const cle of Object.keys(REGLAGES_MODESTES)) {
+				const valeur = configurationService.inspect(cle).userValue;
+				if (valeur !== undefined) {
+					avant[cle] = valeur;
+				}
+			}
+			storageService.store(CLE_AVANT, JSON.stringify(avant), StorageScope.PROFILE, StorageTarget.MACHINE);
+		}
 		for (const [cle, valeur] of Object.entries(REGLAGES_MODESTES)) {
 			await configurationService.updateValue(cle, valeur, ConfigurationTarget.USER);
 		}
@@ -65,10 +84,16 @@ registerAction2(class CodyDisableLightModeAction extends Action2 {
 	async run(accessor: ServicesAccessor): Promise<void> {
 		const configurationService = accessor.get(IConfigurationService);
 		const notificationService = accessor.get(INotificationService);
-		for (const cle of Object.keys(REGLAGES_MODESTES)) {
-			await configurationService.updateValue(cle, undefined, ConfigurationTarget.USER);
+		const storageService = accessor.get(IStorageService);
+		const avant = lireAvant(storageService);
+		for (const [cle, valeur] of Object.entries(REGLAGES_MODESTES)) {
+			// Un réglage modifié à la main depuis l'activation (ou jamais posé par le mode) est laissé tel quel
+			if (configurationService.inspect(cle).userValue === valeur) {
+				await configurationService.updateValue(cle, avant?.[cle], ConfigurationTarget.USER);
+			}
 		}
-		notificationService.info(localize('cody.lightMode.disabled', "Mode PC modeste désactivé : les réglages d'origine sont revenus."));
+		storageService.remove(CLE_AVANT, StorageScope.PROFILE);
+		notificationService.info(localize('cody.lightMode.disabled', "Mode PC modeste désactivé : tes réglages d'avant sont revenus."));
 	}
 });
 

@@ -7,6 +7,8 @@ on:
     paths:
       - '.github/workflows/cody-package.yml'
       - 'cody-tests/phase8-bureau.mjs'
+      - 'cody-tests/phase14-bureau.mjs'
+      - 'src/vs/workbench/contrib/cody/**'
       - 'build/gulpfile.vscode.ts'
       - 'src/vs/workbench/electron-browser/**'
       - 'build/linux/**'
@@ -101,6 +103,9 @@ jobs:
 
       - name: Test - la version installée démarre
         run: xvfb-run -a node cody-tests/phase8-bureau.mjs "$(dirname "$GITHUB_WORKSPACE")/VSCode-linux-x64"
+
+      - name: Test - fonctions de l'éditeur et mode PC modeste (version installée)
+        run: xvfb-run -a node cody-tests/phase14-bureau.mjs "$(dirname "$GITHUB_WORKSPACE")/VSCode-linux-x64"
 
       - name: Fabriquer le paquet .deb
         continue-on-error: true
