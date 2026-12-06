@@ -1,7 +1,7 @@
 # 🔁 REPRISE — NOUVELLE DISCUSSION (Cody Code)
 
 > **Message pour toi, Claude :** Cheikh vient de te coller ce fichier au début d'une nouvelle discussion (la précédente a atteint la limite du plan gratuit). Lis-le en entier : il contient tout l'état exact. Ensuite lis `Reprise.md`, `FEATURES.md` et `DOSSIER-DE-REPRISE.md` (dans le dépôt, et aussi dans les documents du projet : `claude/DOSSIER-DE-REPRISE.md`) pour le détail.
-> **Dernière mise à jour : 4 déc. 2026.** Aucun secret dans ce fichier.
+> **Dernière mise à jour : 6 déc. 2026.** Aucun secret dans ce fichier.
 
 ---
 
@@ -24,7 +24,7 @@
 4. Lire les résultats : `gh api repos/cheikhb448/cody-code/actions/runs?...` puis `.../jobs`, et les messages de test via `gh api repos/cheikhb448/cody-code/check-runs/<job_id>/annotations`. **Pas de GraphQL** (`gh release list/download` bloqués) → utiliser `gh api` REST. Captures d'écran des tests : branches `ci-captures` (Linux/web) et `ci-captures-win` (`git fetch` puis `git archive FETCH_HEAD | tar -x -C <dossier>`).
 5. Les pushes qui ne touchent que des `.md` ne déclenchent rien ; ajouter `[skip ci]` au message de commit pour les fichiers de suivi.
 
-## 3. ÉTAT EXACT AU 4 DÉC. 2026
+## 3. ÉTAT EXACT AU 6 DÉC. 2026
 
 - **Dernier commit de code vert : `63cf5934`** (web + Linux + Windows, y compris le test d'installateur).
 - Les deux workflows sont **VERTS** sur ce commit : web (TypeScript 0 erreur) + paquets Linux + Windows.
@@ -59,7 +59,9 @@
 
 ## 6. CE QUI RESTE À FAIRE — dans cet ordre
 
-1. **Dire à Cheikh (1–2 phrases)** : « test-30 est prête. Installe-la et dis-moi ce qui ne va pas ; et remets le dépôt en privé (Settings → Danger Zone). » **Ne pas relancer de gros travaux avant son retour d'essai, sauf demande.**
+0. **Chasse aux bugs zone par zone (demandée par Cheikh le 6 déc.)** : liste et état dans `Reprise.md` (section « 6 déc. »). Faites : 1 Windows (test d'installateur réel `phase15-installateur.mjs`), 2 boutons fantômes, 3 textes (bug « VS Code » à espace insécable corrigé). **À faire, une par une, avec test ciblé :** 4 GitHub par jeton + push/pull de bout en bout, 5 Cody Assistant (erreurs réseau, grosses réponses), 6 Espace Cody sous Windows (chemins `C:\`, accents), 7 extensions Open VSX (Python, Prettier, GitLens…). Défauts cosmétiques connus non corrigés : commande « Distant : afficher le menu d'utilisation à distance » vide ; menu Comptes avec 2 entrées inutiles.
+
+1. **Dire à Cheikh (1–2 phrases)** : « test-33 est prête. Installe-la et dis-moi ce qui ne va pas ; et remets le dépôt en privé (Settings → Danger Zone). » **Ne pas relancer de gros travaux avant son retour d'essai, sauf demande.**
 2. **Nouvelles fonctions « mieux que VS Code »** : Cheikh a dit qu'il en donnerait d'autres après l'Espace Cody. Les lui **demander en une phrase** (ou prendre celles qu'il envoie) et les réaliser avec la méthode habituelle : code → push sur `cody-main` → tests ajoutés dans `cody-tests/` → cycle GitHub vert → Release → `FEATURES.md` → rapport court.
 3. **Ce qu'il signale après installation** (pannes, textes anglais, traces restantes) : reproduire avec l'app extraite (`xvfb-run` + Playwright `_electron`, `--no-sandbox --disable-gpu`), corriger, tester, publier.
 4. **Parité VS Code — éléments restants** : Settings Sync sans service Microsoft, développement à distance, essai avec un vrai lecteur d'écran, onglets stylisés.
@@ -87,4 +89,4 @@
 
 ## 9. Première réponse attendue de toi dans la nouvelle discussion
 
-Très courte (3 lignes max) : « J'ai tout repris. Dernière version prête : test-30. Peux-tu l'essayer et me dire ce qui ne va pas, et quelle fonction nouvelle tu veux en premier ? (Pense aussi à remettre le dépôt en privé.) » — puis attendre sa réponse, ou, s'il écrit seulement « Continue », commencer par l'étape 2 du §6 en lui proposant lui-même une première idée simple.
+Très courte (3 lignes max) : « J'ai tout repris. Dernière version prête : test-33. Peux-tu l'essayer et me dire ce qui ne va pas, et quelle fonction nouvelle tu veux en premier ? (Pense aussi à remettre le dépôt en privé.) » — puis attendre sa réponse, ou, s'il écrit seulement « Continue », commencer par l'étape 2 du §6 en lui proposant lui-même une première idée simple.
