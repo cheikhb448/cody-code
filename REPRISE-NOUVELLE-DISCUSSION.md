@@ -26,11 +26,11 @@
 
 ## 3. ÉTAT EXACT AU 4 DÉC. 2026
 
-- **Dernier commit de code vert : `259c6b84`** (branche `cody-main`).
+- **Dernier commit de code vert : `63cf5934`** (web + Linux + Windows, y compris le test d'installateur).
 - Les deux workflows sont **VERTS** sur ce commit : web (TypeScript 0 erreur) + paquets Linux + Windows.
-- **Version installable à donner à Cheikh : Release `test-30`** (fichiers : `CodyCodeSetup.exe`, `cody-code-win32-x64.zip`, `cody-code-linux-x64.tar.gz`). ⚠️ `test-28` est cassée. Pas de macOS.
+- **Version installable à donner à Cheikh : Release `test-33`** (fichiers : `CodyCodeSetup.exe`, `cody-code-win32-x64.zip`, `cody-code-linux-x64.tar.gz`). ⚠️ `test-28` est cassée. Pas de macOS.
 - **Le dépôt est TOUJOURS PUBLIC** (réglage qu'il a fait lui-même pour avoir des minutes Actions gratuites ; il avait accepté « public pendant les tests, puis privé »). **Je ne peux pas le changer** (bloqué) : c'est **à Cheikh** de le remettre en privé : GitHub → dépôt → Settings → tout en bas « Danger Zone » → « Change visibility » → Private. **Rappelle-le-lui en une phrase.** (Le quota gratuit de 2000 min/mois s'est remis à zéro le 1er déc., donc le privé refonctionne maintenant, mais lui dire de surveiller.)
-- **Cheikh n'a pas encore installé/essayé test-30.** Le 4 déc. au soir : points « à confirmer » vérifiés, bug du mode PC modeste corrigé, test `phase14-bureau.mjs` ajouté.
+- **Cheikh n'a pas encore installé/essayé test-33.** Le 6 déc. il a demandé de cibler les zones à bugs une par une : liste et état dans `Reprise.md` (section « 6 déc. »). Zones 1 à 3 faites (Windows, boutons, textes) ; reste 4 (GitHub push/pull), 5 (assistant), 6 (Espace Cody Windows), 7 (extensions Open VSX).
 
 ## 4. Ce qui a été fait récemment (ne pas refaire)
 

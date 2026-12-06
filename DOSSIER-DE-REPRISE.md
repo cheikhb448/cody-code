@@ -301,3 +301,14 @@ Dépôt public temporairement (quota Actions gratuit épuisé). Tout est vert su
 - Audit « pannes » (app lancée sous xvfb) : aucun plantage, journaux propres (seule trace : « tunnel » de Microsoft non configuré, sans effet visible). Limites connues restantes : identifiants d'éditeur « vscode »/« ms-vscode » des extensions intégrées (non modifiables sans casser les extensions), Remote SSH/WSL et Settings Sync = services Microsoft absents.
 - **Leçon :** ne JAMAIS modifier les fichiers `.html` / `webview/browser/pre/` (empreinte de sécurité) : une 1re version cassait tous les panneaux web ; le test de panneau web (`phase8`) l'empêche de revenir.
 - **Résultat : tout vert** (web + Linux + Windows), Release **test-29**. 0 « VS Code » dans les textes et le code, menu Aide complet, plus de Copilot dans la palette.
+
+## 6 déc. — Chasse aux bugs « zone par zone » (demande de Cheikh)
+Zones classées de la plus risquée à la moins risquée (cocher ✅ quand ciblée et testée) :
+1. ✅ **Windows** (installateur réel) — NOUVEAU test `phase15-installateur.mjs` dans le job Windows : installer dans un dossier avec espace/accent, registre, PATH, associations, mise à jour par-dessus, `cody-code --version`, lancement + ouverture d'un dossier accentué, désinstallation. Tout OK sur GitHub (run `63cf5934`, Release test-33).
+2. ✅ **Boutons « fantômes »** — vérifiés sur la version installée : pas de « Se connecter / Settings Sync / Tunnel / Copilot » dans la palette ni le menu Comptes. Restent 3 petits défauts cosmétiques NON corrigés (cœur de VS Code) : commande « Distant : afficher le menu d'utilisation à distance » (ne montre rien), menu Comptes avec « Gérez l'accès au modèle de langage… » et « Gérez les préférences du compte d'extension… » (inutiles sans compte).
+3. ✅ **Textes** — BUG trouvé et corrigé : « VS Code » écrit avec une espace insécable par le paquet français n'était pas remplacé (ex. « Démarrage de VS Code », 39 textes). `brand-text.mjs` accepte maintenant les 3 sortes d'espaces ; `phase8-bureau.mjs` vérifie aussi la page de bienvenue. Vérifié sur test-32 (0 restant). Reste : ≈ 24 % de textes non traduits (paquet libre), textes anglais d'extensions tierces (« Publish to GitHub », « Material Icons: … »).
+4. ⬜ **GitHub par jeton + push/pull** de bout en bout avec un vrai dépôt.
+5. ⬜ **Cody Assistant** (erreurs réseau, grosses réponses, images, flux).
+6. ⬜ **Espace Cody sur Windows** (chemins `C:\`, accents) — le test d'installateur ouvre déjà un dossier accentué, mais pas l'Espace Cody.
+7. ⬜ **Extensions Open VSX** (n'installer qu'une extension en test jusqu'ici ; essayer Python, Prettier, GitLens…).
+- Version à donner à Cheikh : Release **test-33** (correctif des textes + installateur testé).
