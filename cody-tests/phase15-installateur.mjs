@@ -127,6 +127,8 @@ try {
   verifier(!/Cody Code/.test(reg('query', ROOT_UNINST, '/s', '/f', 'Cody Code', '/d').out), 'désinstallation : entrée du registre retirée');
   verifier(!cheminUtilisateur().toLowerCase().includes(`${dest}\\bin`.toLowerCase()), 'désinstallation : PATH nettoyé');
   verifier(reg('query', `HKCU\\Software\\Classes\\${NOM_REG}.js`).code !== 0, 'désinstallation : association .js retirée');
+  // Le désinstallateur s'efface lui-même quelques secondes après la fin : on attend avant de regarder
+  attendre(() => !fs.existsSync(dest) || fs.readdirSync(dest).length === 0, 60000);
   const reste = fs.existsSync(dest) ? fs.readdirSync(dest) : [];
   verifier(reste.length === 0, 'désinstallation : dossier vide (' + reste.slice(0, 5).join(', ') + ')');
 
