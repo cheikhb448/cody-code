@@ -87,10 +87,10 @@ try {
   // Traces de VS Code / Microsoft : plus rien de visible
   const app_ = `${racine}/resources/app`;
   const nls = JSON.parse(fs.readFileSync(`${app_}/out/nls.messages.json`, 'utf8'));
-  const restantsNls = nls.filter(t => typeof t === 'string' && /VS Code|Visual Studio Code|Code - OSS/.test(t));
+  const restantsNls = nls.filter(t => typeof t === 'string' && /VS[ \u00a0\u202f]Code|Visual[ \u00a0\u202f]Studio[ \u00a0\u202f]Code|Code[ \u00a0\u202f]-[ \u00a0\u202f]OSS/.test(t));
   verifier(restantsNls.length === 0, `aucun « VS Code » dans les textes de l'interface (${restantsNls.length} restant(s) ${restantsNls.slice(0, 2).map(t => JSON.stringify(t.slice(0, 60))).join(' ')})`);
   const gros = fs.readFileSync(`${app_}/out/vs/workbench/workbench.desktop.main.js`, 'utf8');
-  const restantsJs = (gros.match(/VS Code(?! (?:Dark|Light|High))|Visual Studio Code(?! - Insiders)/g) || []).length;
+  const restantsJs = (gros.match(/VS[ \u00a0\u202f]Code(?![ \u00a0\u202f](?:Dark|Light|High))|Visual[ \u00a0\u202f]Studio[ \u00a0\u202f]Code(?![ \u00a0\u202f]-[ \u00a0\u202f]Insiders)/g) || []).length;
   verifier(restantsJs === 0, `aucun « VS Code » dans le code de l'interface (${restantsJs} restant(s))`);
   verifier(!/corrompu|corrupt/i.test(texte), 'pas d\'alerte « installation corrompue » (sommes de contrôle à jour)');
   verifier(!/Microsoft/i.test(texte), 'aucun « Microsoft » à l\'écran au démarrage');
@@ -135,6 +135,15 @@ try {
     verifier(lignes.every(t => !/gratuitement|for free/i.test(t)), `palette : pas de « Utiliser Copilot gratuitement » (${lignes.length} résultat(s))`);
     await page.keyboard.press('Escape');
   } catch (e) { log('palette ignorée : ' + String(e.message).slice(0, 100)); }
+  // Page de bienvenue (procédures pas à pas) : aucun « VS Code » visible, même avec une espace insécable
+  try {
+    await page.keyboard.press('Control+Shift+P'); await page.waitForTimeout(500);
+    await page.keyboard.type('>Bienvenue: Ouvrir la procédure pas à pas'); await page.waitForTimeout(1500);
+    await page.keyboard.press('Enter'); await page.waitForTimeout(2500);
+    const items = await page.$$eval('.quick-input-list .monaco-list-row', els => els.map(e => e.innerText.replace(/\s+/g, ' ').trim()));
+    verifier(items.length > 0 && items.every(t => !/VS[\s\u00a0\u202f]*Code|Visual[\s\u00a0\u202f]+Studio/i.test(t)), `procédures pas à pas : aucun « VS Code » visible (${items.length} entrée(s) : ${items.slice(0, 1).map(t => t.slice(0, 40)).join('')})`);
+    await page.keyboard.press('Escape');
+  } catch (e) { log('procédures ignorées : ' + String(e.message).slice(0, 100)); }
   // Stabilité : quelques actions simples, puis on vérifie que rien n'a planté et on mesure la mémoire
   let plantage = null;
   page.on('crash', () => { plantage = 'la fenêtre a planté'; });

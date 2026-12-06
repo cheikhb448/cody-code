@@ -30,9 +30,9 @@ export function marque(texte) {
 		.replace(/\bBrowse Microsoft Marketplace\b/g, 'Browse the extensions catalog')
 		.replace(/[\s\u00a0\u202f]+(?:de|from)[\s\u00a0\u202f]+(?:«[\s\u00a0\u202f]*Microsoft[\s\u00a0\u202f]*»|'Microsoft')/g, '')
 		.replace(/https:\/\/github\.com\/microsoft\/vscode\/wiki\/Submitting-Bugs-and-Suggestions/g, 'https://github.com/cheikhb448/cody-code/issues')
-		.replace(/\bVisual Studio Code\b/g, 'Cody Code')
-		.replace(/\bCode - OSS\b/g, 'Cody Code')
-		.replace(/\bVS Code\b/g, 'Cody Code')
+		.replace(/\bVisual[ \u00a0\u202f]Studio[ \u00a0\u202f]Code\b/g, 'Cody Code')
+		.replace(/\bCode[ \u00a0\u202f]-[ \u00a0\u202f]OSS\b/g, 'Cody Code')
+		.replace(/\bVS[ \u00a0\u202f]Code\b/g, 'Cody Code')
 		.replace(/(?<![\w./:-])VSCode(?![\w./:-])/g, 'Cody Code');
 }
 
@@ -47,6 +47,7 @@ function marquerValeurs(valeur) {
 	return valeur;
 }
 
+/** NB : le paquet français écrit « VS\u00a0Code » avec une espace insécable : les motifs acceptent les 3 sortes d'espaces. */
 /** Traite un fichier de textes du cœur (nls.messages.json / .js / .fr.js). Retourne le nombre de textes changés. */
 export function marquerFichierNls(chemin) {
 	const brut = readFileSync(chemin, 'utf-8');
@@ -97,8 +98,8 @@ export function marquerExtensions(dossier) {
  */
 export function marqueCode(texte) {
 	return texte
-		.replace(/(?:\b|(?<=\\[nrt]))Visual Studio Code(?! - Insiders)\b/g, 'Cody Code')
-		.replace(/(?:\b|(?<=\\[nrt]))VS Code(?! (?:Dark|Light|High)\b)\b/g, 'Cody Code');
+		.replace(/(?:\b|(?<=\\[nrt]))Visual[ \u00a0\u202f]Studio[ \u00a0\u202f]Code(?![ \u00a0\u202f]-[ \u00a0\u202f]Insiders)\b/g, 'Cody Code')
+		.replace(/(?:\b|(?<=\\[nrt]))VS[ \u00a0\u202f]Code(?![ \u00a0\u202f](?:Dark|Light|High)\b)\b/g, 'Cody Code');
 }
 
 // Pas de .html : certains contiennent des scripts protégés par une empreinte (CSP) — les modifier casserait les panneaux web.
@@ -121,7 +122,7 @@ export function marquerDossier(dossier) {
 	let fichiers = 0;
 	for (const f of fichiersTexte(dossier)) {
 		const avant = readFileSync(f, 'utf-8');
-		if (!/VS Code|Visual Studio Code/.test(avant)) { continue; }
+		if (!/VS[ \u00a0\u202f]Code|Visual[ \u00a0\u202f]Studio[ \u00a0\u202f]Code/.test(avant)) { continue; }
 		const apres = marqueCode(avant);
 		if (apres !== avant) { writeFileSync(f, apres, 'utf-8'); fichiers++; }
 	}
