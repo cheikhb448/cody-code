@@ -26,7 +26,7 @@ import { IViewletViewOptions } from '../../../../browser/parts/views/viewsViewle
 import { EditorResourceAccessor } from '../../../../common/editor.js';
 import { IViewDescriptorService } from '../../../../common/views.js';
 import { IEditorService } from '../../../../services/editor/common/editorService.js';
-import { ICodyAssistantService } from './codyAssistantService.js';
+import { ICodyAssistantService, ResultatCody } from './codyAssistantService.js';
 
 type OngletId = 'assistant' | 'chat' | 'codebase' | 'context';
 
@@ -40,6 +40,8 @@ interface IMessage {
 	readonly auteur: 'moi' | 'cody';
 	readonly texte: string;
 	readonly bouton?: 'configurer';
+	/** Message de Cody qui n'est pas une vraie réponse (erreur, refus…) : jamais renvoyé au service avec l'historique. */
+	readonly ecarte?: boolean;
 }
 
 interface IActionRapide {
@@ -324,10 +326,16 @@ export class CodyAssistantView extends ViewPane {
 		this.afficher();
 
 		const historique = this.messages
-			.filter(m => m !== attente && !m.bouton)
+			.filter(m => m !== attente && !m.bouton && !m.ecarte)
 			.map(m => ({ role: (m.auteur === 'moi' ? 'user' : 'assistant') as 'user' | 'assistant', texte: m.texte }));
 		const fichiers = this.contexte.filter(c => c.genre === 'fichier' && c.uri).map(c => ({ nom: c.nom, uri: c.uri! }));
-		const resultat = await this.assistantService.demander(historique, fichiers);
+		let resultat: ResultatCody;
+		try {
+			resultat = await this.assistantService.demander(historique, fichiers);
+		} catch {
+			// Quoi qu'il arrive, l'assistant ne doit jamais rester bloqué sur « Cody réfléchit… »
+			resultat = { ok: false, raison: 'erreur', detail: localize('cody.reply.unexpected', "Une erreur inattendue s'est produite. Ton message n'est pas perdu : réessaie, ou vérifie la configuration du service d'IA.") };
+		}
 
 		this.messages.splice(this.messages.indexOf(attente), 1);
 		if (resultat.ok) {
@@ -335,9 +343,9 @@ export class CodyAssistantView extends ViewPane {
 		} else if (resultat.raison === 'non-configure') {
 			this.messages.push({ auteur: 'cody', texte: localize('cody.reply.notConfigured', "Je ne suis pas encore relié à un service d'IA. Ton message est resté sur cet ordinateur : rien n'a été envoyé. Choisis d'abord un service (par exemple Ollama sur ton ordinateur, ou un service en ligne avec ta propre clé)."), bouton: 'configurer' });
 		} else if (resultat.raison === 'refuse') {
-			this.messages.push({ auteur: 'cody', texte: localize('cody.reply.refused', "D'accord, rien n'a été envoyé. Je ne répondrai que si tu autorises l'envoi à ce service.") });
+			this.messages.push({ auteur: 'cody', texte: localize('cody.reply.refused', "D'accord, rien n'a été envoyé. Je ne répondrai que si tu autorises l'envoi à ce service."), ecarte: true });
 		} else {
-			this.messages.push({ auteur: 'cody', texte: resultat.detail, bouton: resultat.raison === 'interdit' ? 'configurer' : undefined });
+			this.messages.push({ auteur: 'cody', texte: resultat.detail, bouton: resultat.raison === 'interdit' ? 'configurer' : undefined, ecarte: true });
 		}
 		this.reponseEnCours = false;
 		this.afficher();

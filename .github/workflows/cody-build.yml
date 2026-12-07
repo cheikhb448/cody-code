@@ -162,6 +162,10 @@ jobs:
         if: always()
         run: node cody-tests/phase4-assistant.mjs
 
+      - name: Test - Cody Assistant quand le service d'IA va mal (phase 17)
+        if: always()
+        run: node cody-tests/phase17-assistant-erreurs.mjs
+
       - name: Test - fonctions de l'éditeur (phase 5.1)
         if: always()
         run: node cody-tests/phase5-editeur.mjs

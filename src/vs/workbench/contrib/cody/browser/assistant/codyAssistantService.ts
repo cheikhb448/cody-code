@@ -18,7 +18,7 @@ import { IDialogService } from '../../../../../platform/dialogs/common/dialogs.j
 import { IFileService } from '../../../../../platform/files/common/files.js';
 import { createDecorator } from '../../../../../platform/instantiation/common/instantiation.js';
 import { InstantiationType, registerSingleton } from '../../../../../platform/instantiation/common/extensions.js';
-import { IRequestService, asJson, isSuccess } from '../../../../../platform/request/common/request.js';
+import { IRequestService, asText, isSuccess } from '../../../../../platform/request/common/request.js';
 import { ISecretStorageService } from '../../../../../platform/secrets/common/secrets.js';
 import { IStorageService, StorageScope, StorageTarget } from '../../../../../platform/storage/common/storage.js';
 import Severity from '../../../../../base/common/severity.js';
@@ -66,6 +66,24 @@ export function lireAdresseService(texte: string): URL | undefined {
 		// adresse invalide
 	}
 	return undefined;
+}
+
+/** Explique en français simple une erreur renvoyée par le service d'IA (code HTTP + message éventuel du service). */
+export function expliquerCodeHttp(statut: number, message: string): string {
+	const suite = message ? ` « ${message} »` : '';
+	if (statut === 401 || statut === 403) {
+		return localize('cody.ai.err.key', "Le service refuse la connexion (code {0}) : la clé est fausse, expirée ou manquante. Vérifie-la avec « Cody Assistant : configurer le service d'IA ».{1}", String(statut), suite);
+	}
+	if (statut === 404) {
+		return localize('cody.ai.err.notfound', "Adresse ou modèle introuvable (code 404). Vérifie l'adresse du service et le nom du modèle.{0}", suite);
+	}
+	if (statut === 429) {
+		return localize('cody.ai.err.limit', "Trop de demandes, ou limite du service atteinte (code 429). Réessaie un peu plus tard.{0}", suite);
+	}
+	if (statut >= 500) {
+		return localize('cody.ai.err.server', "Le service a un problème de son côté (code {0}). Réessaie plus tard.{1}", String(statut), suite);
+	}
+	return localize('cody.ai.httpError', "Le service a répondu par une erreur (code {0}).{1}", String(statut || '?'), suite);
 }
 
 class CodyAssistantService implements ICodyAssistantService {
@@ -153,7 +171,12 @@ class CodyAssistantService implements ICodyAssistantService {
 
 		// 3) Envoi
 		const entetes: Record<string, string> = { 'Content-Type': 'application/json' };
-		const cle = await this.secretService.get(CLE_SECRETE);
+		let cle: string | undefined;
+		try {
+			cle = await this.secretService.get(CLE_SECRETE);
+		} catch {
+			cle = undefined; // stockage sécurisé indisponible : on essaie sans clé (le service dira si elle est nécessaire)
+		}
 		if (cle) {
 			entetes['Authorization'] = `Bearer ${cle}`;
 		}
@@ -164,16 +187,31 @@ class CodyAssistantService implements ICodyAssistantService {
 				url: url.toString(),
 				headers: entetes,
 				data: JSON.stringify({ model: modele, messages, stream: false }),
-				timeout: 120_000,
+				// Un modèle qui tourne sur un petit PC peut mettre plusieurs minutes à répondre : on attend plus longtemps en local
+				timeout: estAdresseLocale(url.hostname) ? 900_000 : 120_000,
 				followRedirects: 0, // jamais de redirection : les messages et la clé ne vont que vers le service accepté
 				logUrl: false,
 				callSite: 'NO_FETCH_TELEMETRY'
 			}, CancellationToken.None);
 
-			const json = await asJson<{ choices?: { message?: { content?: unknown } }[]; error?: { message?: unknown } }>(contexte);
+			// On lit la réponse nous-mêmes : une erreur du service (clé refusée, mauvais modèle…) doit s'expliquer clairement,
+			// et un texte qui n'est pas du JSON (page web, « Ollama is running »…) ne doit pas passer pour une panne réseau.
+			const statut = contexte.res.statusCode ?? 0;
+			let corps: string | null = null;
+			try {
+				corps = await asText(contexte);
+			} catch {
+				corps = null;
+			}
+			let json: { choices?: { message?: { content?: unknown } }[]; error?: { message?: unknown } } | undefined;
+			try {
+				json = corps ? JSON.parse(corps) : undefined;
+			} catch {
+				json = undefined;
+			}
 			if (!isSuccess(contexte)) {
 				const message = typeof json?.error?.message === 'string' ? json.error.message.slice(0, 300) : '';
-				return { ok: false, raison: 'erreur', detail: localize('cody.ai.httpError', "Le service a répondu par une erreur (code {0}). {1}", String(contexte.res.statusCode ?? '?'), message) };
+				return { ok: false, raison: 'erreur', detail: expliquerCodeHttp(statut, message) };
 			}
 			const texte = json?.choices?.[0]?.message?.content;
 			if (typeof texte !== 'string' || !texte.trim()) {
@@ -181,7 +219,7 @@ class CodyAssistantService implements ICodyAssistantService {
 			}
 			return { ok: true, texte };
 		} catch {
-			return { ok: false, raison: 'erreur', detail: localize('cody.ai.unreachable', "Impossible de joindre le service. Vérifie l'adresse, ta connexion, et que le service autorise les connexions depuis Cody Code.") };
+			return { ok: false, raison: 'erreur', detail: localize('cody.ai.unreachable', "Impossible de joindre le service, ou il met trop de temps à répondre. Vérifie l'adresse, ta connexion, que le service est bien lancé, et qu'il autorise les connexions depuis Cody Code.") };
 		}
 	}
 }
