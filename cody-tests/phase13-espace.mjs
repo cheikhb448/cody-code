@@ -139,8 +139,15 @@ try {
 
   // 7. Organisation automatique : on ajoute un fichier ouvert (non classé) puis on organise
   await essai('organisation', async () => {
+    // Le focus peut rester dans l'onglet des courbes (une page web intégrée qui avale les raccourcis) : on le ramène à l'éditeur d'abord
+    await page.locator('.part.sidebar .title').first().click().catch(() => {});
     await page.keyboard.press('Control+p');
-    await page.waitForSelector('.quick-input-widget', { state: 'visible' });
+    if (!await page.waitForSelector('.quick-input-widget', { state: 'visible', timeout: 8000 }).then(() => true).catch(() => false)) {
+      await page.keyboard.press('Escape');
+      await page.locator('.part.sidebar .title').first().click().catch(() => {});
+      await page.keyboard.press('Control+p');
+      await page.waitForSelector('.quick-input-widget', { state: 'visible', timeout: 15000 });
+    }
     await page.keyboard.type('database.php', { delay: 15 }); await page.waitForTimeout(900); await page.keyboard.press('Enter');
     await page.waitForTimeout(2000);
     await commande('Espace Cody: Ajouter les fichiers ouverts');

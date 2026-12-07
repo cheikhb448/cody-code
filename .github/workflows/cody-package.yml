@@ -10,6 +10,7 @@ on:
       - 'cody-tests/phase14-bureau.mjs'
       - 'cody-tests/phase15-installateur.mjs'
       - 'cody-tests/phase16-git-auth.mjs'
+      - 'cody-tests/phase18-espace-bureau.mjs'
       - 'src/vs/workbench/contrib/cody/**'
       - 'build/gulpfile.vscode.ts'
       - 'src/vs/workbench/electron-browser/**'
@@ -111,6 +112,10 @@ jobs:
 
       - name: Test - envoyer et récupérer du code Git avec mot de passe (version installée)
         run: xvfb-run -a node cody-tests/phase16-git-auth.mjs "$(dirname "$GITHUB_WORKSPACE")/VSCode-linux-x64"
+
+      - name: Test - Espace Cody avec un vrai dossier (version installée)
+        if: always()
+        run: xvfb-run -a node cody-tests/phase18-espace-bureau.mjs "$(dirname "$GITHUB_WORKSPACE")/VSCode-linux-x64"
 
       - name: Fabriquer le paquet .deb
         continue-on-error: true
@@ -259,6 +264,10 @@ jobs:
 
       - name: Test - envoyer et récupérer du code Git avec mot de passe (version Windows)
         run: node cody-tests/phase16-git-auth.mjs "$(dirname "$GITHUB_WORKSPACE")/VSCode-win32-x64" "Cody Code.exe"
+
+      - name: Test - Espace Cody avec un dossier Windows (espaces et accents)
+        if: always()
+        run: node cody-tests/phase18-espace-bureau.mjs "$(dirname "$GITHUB_WORKSPACE")/VSCode-win32-x64" "Cody Code.exe"
 
       - name: Fabriquer l'installateur Windows
         if: always()
