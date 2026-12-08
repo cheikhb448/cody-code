@@ -136,14 +136,25 @@ try {
   });
 
   await essai('organisation', async () => {
-    await page.locator('.part.sidebar .title').first().click().catch(() => {});
-    await page.keyboard.press('Control+p');
-    await page.waitForSelector('.quick-input-widget input', { state: 'visible', timeout: 15000 });
-    await page.keyboard.type('outils.php', { delay: 20 }); await page.waitForTimeout(1200); await page.keyboard.press('Enter');
-    await page.waitForTimeout(2000);
+    await ouvrirVue();
+    // On ouvre « outils.php » depuis l'arbre de l'Espace Cody, puis on l'ajoute à la racine de l'espace
+    let l = await lignesArbre();
+    if (!l.some(r => /^app\b/.test(r))) { await page.locator('.pane-body .monaco-list-row', { hasText: 'Mon Site' }).first().click(); await page.keyboard.press('ArrowRight'); await page.waitForTimeout(1000); }
+    await page.locator('.pane-body .monaco-list-row', { hasText: /^app\b/ }).first().click();
+    await page.keyboard.press('ArrowRight');
+    l = await attendreArbre(x => x.some(r => /outils\.php/.test(r)));
+    log('arbre avant ouverture : ' + l.slice(0, 10).join(' | '));
+    await page.locator('.pane-body .monaco-list-row', { hasText: 'outils.php' }).first().dblclick();
+    const ouvert = await page.locator('.tabs-container .tab', { hasText: 'outils.php' }).first().waitFor({ timeout: 20000 }).then(() => true).catch(() => false);
+    verifier(ouvert, 'outils.php s’ouvre depuis l’Espace Cody');
     await commande('Espace Cody: Ajouter les fichiers ouverts');
     await ouvrirVue();
+    l = await lignesArbre();
+    log('après ajout des fichiers ouverts : ' + l.slice(0, 10).join(' | '));
     await commande('Espace Cody: Organiser automatiquement');
+    if (!await page.waitForSelector('.quick-input-widget', { state: 'visible', timeout: 5000 }).then(() => true).catch(() => false)) {
+      log('pas de liste de choix ; messages : ' + (await page.locator('.notification-toast, .notifications-toasts').allInnerTexts().catch(() => [])).join(' | ').replace(/\s+/g, ' ').slice(0, 300));
+    }
     await choix('Intelligente');
     await page.waitForSelector('.monaco-dialog-box', { timeout: 15000 });
     const msg = (await page.locator('.monaco-dialog-box').first().innerText()).replace(/\s+/g, ' ');
@@ -152,7 +163,7 @@ try {
     await page.locator('.monaco-dialog-box .dialog-buttons a, .monaco-dialog-box .dialog-buttons .monaco-button', { hasText: 'Organiser' }).first().click();
     await page.waitForTimeout(1500);
     await ouvrirVue();
-    const l = await attendreArbre(x => x.some(r => /Mon Site|Code source|PHP/.test(r)));
+    l = await attendreArbre(x => x.some(r => /Mon Site|Code source|PHP/.test(r)));
     log('après organisation : ' + l.slice(0, 6).join(' | '));
     verifier(l.some(r => /Mon Site|Code source|PHP/.test(r)), 'le fichier est rangé dans un groupe (projet reconnu malgré le chemin Windows)');
     await commande('Espace Cody: Annuler la dernière organisation');

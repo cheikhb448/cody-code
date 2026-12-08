@@ -59,6 +59,10 @@ try {
     await page.keyboard.press('Enter');
     await page.waitForTimeout(700);
   };
+  // Pas encore configuré : Cody propose un bouton « configurer » sous sa réponse
+  await page.fill('.cody-assistant-textarea', 'Bonjour Cody');
+  await page.keyboard.press('Enter');
+  await page.waitForSelector('.cody-assistant-action', { timeout: 15000 });
   await page.click('.cody-assistant-action');
   await etapeSaisie('http://127.0.0.1:9098/v1/chat/completions');
   await etapeSaisie('modele-test');

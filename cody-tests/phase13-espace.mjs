@@ -148,12 +148,20 @@ try {
       await page.keyboard.press('Control+p');
       await page.waitForSelector('.quick-input-widget', { state: 'visible', timeout: 15000 });
     }
-    await page.keyboard.type('database.php', { delay: 15 }); await page.waitForTimeout(900); await page.keyboard.press('Enter');
-    await page.waitForTimeout(2000);
+    await page.keyboard.type('database.php', { delay: 15 });
+    await page.waitForSelector('.quick-input-list .monaco-list-row', { timeout: 15000 }).catch(() => {});
+    await page.waitForTimeout(900); await page.keyboard.press('Enter');
+    const ouvert = await page.locator('.tabs-container .tab', { hasText: 'database.php' }).first().waitFor({ timeout: 15000 }).then(() => true).catch(() => false);
+    log('database.php ouvert dans l’éditeur : ' + ouvert);
+    await page.waitForTimeout(1000);
     await commande('Espace Cody: Ajouter les fichiers ouverts');
     await page.waitForTimeout(1500);
     await ouvrirVue();
     await commande('Espace Cody: Organiser automatiquement');
+    if (!await page.waitForSelector('.quick-input-widget', { state: 'visible', timeout: 5000 }).then(() => true).catch(() => false)) {
+      log('pas de liste de choix ; messages : ' + (await page.locator('.notification-toast, .notifications-toasts').allInnerTexts().catch(() => [])).join(' | ').replace(/\s+/g, ' ').slice(0, 300));
+      log('arbre : ' + (await lignesArbre()).slice(0, 8).join(' | '));
+    }
     await choix('Intelligente');
     await page.waitForSelector('.monaco-dialog-box', { timeout: 10000 });
     const msg = await page.locator('.monaco-dialog-box').first().innerText().catch(() => '');
