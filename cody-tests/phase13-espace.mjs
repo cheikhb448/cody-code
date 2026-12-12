@@ -139,16 +139,11 @@ try {
 
   // 7. Organisation automatique : on ajoute un fichier ouvert (non classé) puis on organise
   await essai('organisation', async () => {
-    // Le focus peut rester dans l'onglet des courbes (une page web intégrée qui avale les raccourcis) : on le ramène à l'éditeur d'abord
-    await page.locator('.part.sidebar .title').first().click().catch(() => {});
-    await page.keyboard.press('Control+p');
-    if (!await page.waitForSelector('.quick-input-widget', { state: 'visible', timeout: 8000 }).then(() => true).catch(() => false)) {
-      await page.keyboard.press('Escape');
-      await page.locator('.part.sidebar .title').first().click().catch(() => {});
-      await page.keyboard.press('Control+p');
-      await page.waitForSelector('.quick-input-widget', { state: 'visible', timeout: 15000 });
-    }
-    await page.keyboard.type('database.php', { delay: 15 });
+    // On passe par la palette de commandes (F1) plutôt que Ctrl+P : le focus peut rester dans l'onglet des courbes (page web intégrée)
+    await commande('Go to File');
+    await page.waitForSelector('.quick-input-widget input', { state: 'visible', timeout: 15000 });
+    await page.waitForTimeout(800);
+    await page.keyboard.type('database.php', { delay: 25 });
     await page.waitForSelector('.quick-input-list .monaco-list-row', { timeout: 15000 }).catch(() => {});
     await page.waitForTimeout(900); await page.keyboard.press('Enter');
     const ouvert = await page.locator('.tabs-container .tab', { hasText: 'database.php' }).first().waitFor({ timeout: 15000 }).then(() => true).catch(() => false);
