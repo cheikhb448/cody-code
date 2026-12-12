@@ -70,7 +70,8 @@ for (const [id] of EXTENSIONS) {
     sortie = ((r.stdout || '') + (r.stderr || '')).replace(/\(node:\d+\)[^.]*\.[^.]*\.\.\./g, '').replace(/\s+/g, ' ').trim();
     // L'interface de la commande est en français : on juge sur le résultat réel (code de sortie + dossier créé sur le disque)
     const surDisque = fs.existsSync(ext) && fs.readdirSync(ext).some(d => d.toLowerCase().startsWith(id.toLowerCase() + '-'));
-    ok = r.status === 0 && surDisque;
+    // « déjà installée » : l'extension est fournie avec Cody Code (ex. icônes Material), c'est aussi une réussite
+    ok = r.status === 0 && (surDisque || /déjà installée|already installed/i.test(sortie));
     log(`installation ${id} (essai ${essaiN}) : ${ok ? 'réussie' : 'ÉCHEC'} en ${Math.round((Date.now() - t0) / 1000)} s (code ${r.status}) — ${sortie.slice(-150)}`);
   }
   (ok ? installees : ratees).push(id);
