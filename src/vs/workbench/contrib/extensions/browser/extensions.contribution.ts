@@ -330,8 +330,8 @@ Registry.as<IConfigurationRegistry>(ConfigurationExtensions.Configuration)
 			},
 			[VerifyExtensionSignatureConfigKey]: {
 				type: 'boolean',
-				description: localize('extensions.verifySignature', "When enabled, extensions are verified to be signed before getting installed."),
-				default: true,
+				description: localize('extensions.verifySignature', "When enabled, extensions are verified to be signed before getting installed. Disabled by default in Cody Code: the Open VSX store does not use Microsoft signatures, so enabling it would block installations."),
+				default: false,
 				scope: ConfigurationScope.APPLICATION,
 				included: isNative
 			},

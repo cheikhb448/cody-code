@@ -13,6 +13,8 @@ on:
       - 'cody-tests/phase18-espace-bureau.mjs'
       - 'cody-tests/phase19-extensions-reelles.mjs'
       - 'src/vs/workbench/contrib/cody/**'
+      - 'src/vs/workbench/contrib/extensions/**'
+      - 'src/vs/platform/extensionManagement/**'
       - 'build/gulpfile.vscode.ts'
       - 'src/vs/workbench/electron-browser/**'
       - 'build/linux/**'

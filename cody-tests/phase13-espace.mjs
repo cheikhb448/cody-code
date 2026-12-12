@@ -27,6 +27,12 @@ try {
 
   const commande = async texte => {
     await page.keyboard.press('F1');
+    // Si la palette ne s'ouvre pas (le focus est resté dans une page web intégrée), on redonne le focus à l'éditeur puis on réessaie
+    if (!await page.waitForSelector('.quick-input-widget', { state: 'visible', timeout: 4000 }).then(() => true).catch(() => false)) {
+      await page.locator('.part.statusbar').first().click({ position: { x: 300, y: 10 } }).catch(() => {});
+      await page.locator('.part.sidebar .pane-body').first().click().catch(() => {});
+      await page.keyboard.press('F1');
+    }
     await page.waitForSelector('.quick-input-widget', { state: 'visible', timeout: 10000 });
     await page.keyboard.type(texte, { delay: 15 });
     await page.waitForTimeout(900);

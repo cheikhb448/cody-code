@@ -53,6 +53,8 @@ try {
   await page.screenshot({ path: `${LOGS}/p8-bureau${process.platform === 'win32' ? '-win' : ''}.png` });
   // Sur une machine lente, le panneau de l'assistant peut arriver un peu plus tard : on patiente jusqu'à 40 s
   for (let i = 0; i < 40 && !/Cody Assistant|Salut/.test(await page.evaluate(() => document.body.innerText)); i++) await page.waitForTimeout(1000);
+  // Le bandeau « mode restreint » arrive parfois un peu après le reste : on patiente jusqu'à 30 s
+  for (let i = 0; i < 30 && !/mode restreint/i.test(await page.evaluate(() => document.body.innerText)); i++) await page.waitForTimeout(1000);
   const texte = await page.evaluate(() => document.body.innerText);
   const classes = await page.evaluate(() => document.querySelector('.monaco-workbench')?.className ?? '');
   verifier(/Cody Assistant|Salut/.test(texte), 'panneau de l\'assistant Cody affiché');
