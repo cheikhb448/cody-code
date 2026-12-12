@@ -62,6 +62,7 @@ fs.writeFileSync(path.join(donnees, 'User', 'settings.json'), JSON.stringify({
 // 1) Installation, une par une, avec la commande en ligne de la version installée
 const installees = [];
 const ratees = [];
+const fournies = []; // extensions déjà comprises dans Cody Code (rien à télécharger)
 for (const [id] of EXTENSIONS) {
   let ok = false, sortie = '';
   for (let essaiN = 1; essaiN <= 2 && !ok; essaiN++) {
@@ -71,7 +72,9 @@ for (const [id] of EXTENSIONS) {
     // L'interface de la commande est en français : on juge sur le résultat réel (code de sortie + dossier créé sur le disque)
     const surDisque = fs.existsSync(ext) && fs.readdirSync(ext).some(d => d.toLowerCase().startsWith(id.toLowerCase() + '-'));
     // « déjà installée » : l'extension est fournie avec Cody Code (ex. icônes Material), c'est aussi une réussite
-    ok = r.status === 0 && (surDisque || /déjà installée|already installed/i.test(sortie));
+    const dejaLa = /déjà installée|already installed/i.test(sortie);
+    ok = r.status === 0 && (surDisque || dejaLa);
+    if (ok && dejaLa && !surDisque && !fournies.includes(id)) { fournies.push(id); }
     log(`installation ${id} (essai ${essaiN}) : ${ok ? 'réussie' : 'ÉCHEC'} en ${Math.round((Date.now() - t0) / 1000)} s (code ${r.status}) — ${sortie.slice(-150)}`);
   }
   (ok ? installees : ratees).push(id);
@@ -79,7 +82,7 @@ for (const [id] of EXTENSIONS) {
 log(`BILAN installation : ${installees.length}/${EXTENSIONS.length} réussies` + (ratees.length ? ' ; ratées : ' + ratees.join(', ') : ''));
 verifier(installees.length >= Math.ceil(EXTENSIONS.length * 0.7), 'au moins 70 % des extensions testées s’installent depuis Open VSX');
 const dossiersInstallees = fs.readdirSync(ext).filter(d => !d.startsWith('.'));
-verifier(installees.every(id => dossiersInstallees.some(d => d.toLowerCase().startsWith(id.toLowerCase()))), 'les extensions installées sont bien présentes sur le disque');
+verifier(installees.filter(id => !fournies.includes(id)).every(id => dossiersInstallees.some(d => d.toLowerCase().startsWith(id.toLowerCase()))), 'les extensions installées sont bien présentes sur le disque');
 
 let app, page;
 const attendre = async (f, ms = 15000) => { const fin = Date.now() + ms; while (Date.now() < fin) { try { if (await f()) return true; } catch { /* pas encore */ } await page.waitForTimeout(500); } return false; };
@@ -107,6 +110,11 @@ try {
 
   // Ouvrir des fichiers de chaque sorte pour réveiller les extensions de langage
   const ouvrir = async (nom) => {
+    // Certaines extensions (GitLens…) ouvrent leur propre panneau au premier démarrage : on remet l'Explorateur
+    if (!await page.locator('.explorer-folders-view').first().isVisible().catch(() => false)) {
+      await page.keyboard.press('Control+Shift+e');
+      await page.waitForTimeout(1500);
+    }
     await page.locator('.explorer-folders-view .monaco-list-row', { hasText: nom }).first().dblclick();
     await page.waitForTimeout(2500);
   };
@@ -160,6 +168,7 @@ try {
   annoter(erreurs === 0 ? 'notice' : 'error');
 } catch (e) {
   log('ERREUR FATALE: ' + String(e.message).slice(0, 400));
+  log('barre latérale : ' + (await page?.evaluate(() => (document.querySelector('.part.sidebar')?.innerText || '').replace(/\s+/g, ' ').slice(0, 250)).catch(() => '?')));
   await page?.screenshot({ path: path.join(LOGS, 'p19-echec.png') }).catch(() => {});
   annoter('error');
   erreurs++;
