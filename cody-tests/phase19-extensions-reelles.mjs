@@ -67,9 +67,11 @@ for (const [id] of EXTENSIONS) {
   for (let essaiN = 1; essaiN <= 2 && !ok; essaiN++) {
     const t0 = Date.now();
     const r = spawnSync(`"${cli}" --install-extension ${id} --extensions-dir "${ext}" --user-data-dir "${donnees}"`, { shell: true, encoding: 'utf8', timeout: 240000 });
-    sortie = ((r.stdout || '') + (r.stderr || '')).replace(/\s+/g, ' ').trim().slice(0, 200);
-    ok = r.status === 0 && /successfully installed/i.test(sortie);
-    log(`installation ${id} (essai ${essaiN}) : ${ok ? 'réussie' : 'ÉCHEC'} en ${Math.round((Date.now() - t0) / 1000)} s — ${sortie.slice(0, 110)}`);
+    sortie = ((r.stdout || '') + (r.stderr || '')).replace(/\(node:\d+\)[^.]*\.[^.]*\.\.\./g, '').replace(/\s+/g, ' ').trim();
+    // L'interface de la commande est en français : on juge sur le résultat réel (code de sortie + dossier créé sur le disque)
+    const surDisque = fs.existsSync(ext) && fs.readdirSync(ext).some(d => d.toLowerCase().startsWith(id.toLowerCase() + '-'));
+    ok = r.status === 0 && surDisque;
+    log(`installation ${id} (essai ${essaiN}) : ${ok ? 'réussie' : 'ÉCHEC'} en ${Math.round((Date.now() - t0) / 1000)} s (code ${r.status}) — ${sortie.slice(-150)}`);
   }
   (ok ? installees : ratees).push(id);
 }
