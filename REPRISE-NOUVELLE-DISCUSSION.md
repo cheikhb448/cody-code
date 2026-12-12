@@ -1,7 +1,7 @@
 # 🔁 REPRISE — NOUVELLE DISCUSSION (Cody Code)
 
 > **Message pour toi, Claude :** Cheikh vient de te coller ce fichier au début d'une nouvelle discussion (la précédente a atteint la limite du plan gratuit). Lis-le en entier : il contient tout l'état exact. Ensuite lis `Reprise.md`, `FEATURES.md` et `DOSSIER-DE-REPRISE.md` (dans le dépôt, et aussi dans les documents du projet : `claude/DOSSIER-DE-REPRISE.md`) pour le détail.
-> **Dernière mise à jour : 6 déc. 2026.** Aucun secret dans ce fichier.
+> **Dernière mise à jour : 12 déc. 2026.** Aucun secret dans ce fichier.
 
 ---
 
@@ -26,11 +26,11 @@
 
 ## 3. ÉTAT EXACT AU 6 DÉC. 2026
 
-- **Dernier commit de code vert : `63cf5934`** (web + Linux + Windows, y compris le test d'installateur).
+- **Dernier commit de code vert : `fb99ada1`** (web + Linux + Windows, y compris installateur, Git, Espace Cody Windows, vraies extensions).
 - Les deux workflows sont **VERTS** sur ce commit : web (TypeScript 0 erreur) + paquets Linux + Windows.
-- **Version installable à donner à Cheikh : Release `test-33`** (fichiers : `CodyCodeSetup.exe`, `cody-code-win32-x64.zip`, `cody-code-linux-x64.tar.gz`). ⚠️ `test-28` est cassée. Pas de macOS.
+- **Version installable à donner à Cheikh : Release `test-43`** (fichiers : `CodyCodeSetup.exe`, `cody-code-win32-x64.zip`, `cody-code-linux-x64.tar.gz`). ⚠️ `test-28` est cassée. Pas de macOS.
 - **Le dépôt est TOUJOURS PUBLIC** (réglage qu'il a fait lui-même pour avoir des minutes Actions gratuites ; il avait accepté « public pendant les tests, puis privé »). **Je ne peux pas le changer** (bloqué) : c'est **à Cheikh** de le remettre en privé : GitHub → dépôt → Settings → tout en bas « Danger Zone » → « Change visibility » → Private. **Rappelle-le-lui en une phrase.** (Le quota gratuit de 2000 min/mois s'est remis à zéro le 1er déc., donc le privé refonctionne maintenant, mais lui dire de surveiller.)
-- **Cheikh n'a pas encore installé/essayé test-33.** Le 6 déc. il a demandé de cibler les zones à bugs une par une : liste et état dans `Reprise.md` (section « 6 déc. »). Zones 1 à 3 faites (Windows, boutons, textes) ; reste 4 (GitHub push/pull), 5 (assistant), 6 (Espace Cody Windows), 7 (extensions Open VSX).
+- **Cheikh n'a pas encore installé/essayé.** Le 7 déc. il a demandé de TERMINER tout le travail avant de lui donner une version : c'est fait (zones 1 à 7, voir `Reprise.md` section « 6–12 déc. »). Bug majeur corrigé : l'installation d'extensions était bloquée sur la version bureau.
 
 ## 4. Ce qui a été fait récemment (ne pas refaire)
 
@@ -59,9 +59,9 @@
 
 ## 6. CE QUI RESTE À FAIRE — dans cet ordre
 
-0. **Chasse aux bugs zone par zone (demandée par Cheikh le 6 déc.)** : liste et état dans `Reprise.md` (section « 6 déc. »). Faites : 1 Windows (test d'installateur réel `phase15-installateur.mjs`), 2 boutons fantômes, 3 textes (bug « VS Code » à espace insécable corrigé). **À faire, une par une, avec test ciblé :** 4 GitHub par jeton + push/pull de bout en bout, 5 Cody Assistant (erreurs réseau, grosses réponses), 6 Espace Cody sous Windows (chemins `C:\`, accents), 7 extensions Open VSX (Python, Prettier, GitLens…). Défauts cosmétiques connus non corrigés : commande « Distant : afficher le menu d'utilisation à distance » vide ; menu Comptes avec 2 entrées inutiles.
+0. **Chasse aux bugs zone par zone : TERMINÉE** (7 zones, voir `Reprise.md`). Défauts cosmétiques connus non corrigés : commande « Distant : afficher le menu d'utilisation à distance » vide ; menu Comptes avec 2 entrées inutiles ; erreurs Git en anglais ; ≈ 24 % de textes non traduits ; Python (extension Microsoft) absent d'Open VSX.
 
-1. **Dire à Cheikh (1–2 phrases)** : « test-33 est prête. Installe-la et dis-moi ce qui ne va pas ; et remets le dépôt en privé (Settings → Danger Zone). » **Ne pas relancer de gros travaux avant son retour d'essai, sauf demande.**
+1. **Dire à Cheikh (1–2 phrases)** : « test-43 est prête. Installe-la et dis-moi ce qui ne va pas ; et remets le dépôt en privé (Settings → Danger Zone). » **Ne pas relancer de gros travaux avant son retour d'essai, sauf demande.**
 2. **Nouvelles fonctions « mieux que VS Code »** : Cheikh a dit qu'il en donnerait d'autres après l'Espace Cody. Les lui **demander en une phrase** (ou prendre celles qu'il envoie) et les réaliser avec la méthode habituelle : code → push sur `cody-main` → tests ajoutés dans `cody-tests/` → cycle GitHub vert → Release → `FEATURES.md` → rapport court.
 3. **Ce qu'il signale après installation** (pannes, textes anglais, traces restantes) : reproduire avec l'app extraite (`xvfb-run` + Playwright `_electron`, `--no-sandbox --disable-gpu`), corriger, tester, publier.
 4. **Parité VS Code — éléments restants** : Settings Sync sans service Microsoft, développement à distance, essai avec un vrai lecteur d'écran, onglets stylisés.
@@ -89,4 +89,4 @@
 
 ## 9. Première réponse attendue de toi dans la nouvelle discussion
 
-Très courte (3 lignes max) : « J'ai tout repris. Dernière version prête : test-33. Peux-tu l'essayer et me dire ce qui ne va pas, et quelle fonction nouvelle tu veux en premier ? (Pense aussi à remettre le dépôt en privé.) » — puis attendre sa réponse, ou, s'il écrit seulement « Continue », commencer par l'étape 2 du §6 en lui proposant lui-même une première idée simple.
+Très courte (3 lignes max) : « J'ai tout repris. Dernière version prête : test-43. Peux-tu l'essayer et me dire ce qui ne va pas, et quelle fonction nouvelle tu veux en premier ? (Pense aussi à remettre le dépôt en privé.) » — puis attendre sa réponse, ou, s'il écrit seulement « Continue », commencer par l'étape 2 du §6 en lui proposant lui-même une première idée simple.

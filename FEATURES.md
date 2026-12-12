@@ -67,6 +67,11 @@ Cody Code est un éditeur de code basé sur le code open source de VS Code (« C
 - ✅ Magasin d'extensions libre (Open VSX) : recherche et installation testées, aucune requête vers le magasin Microsoft — testé automatiquement, version web (phase 6)
 - ✅ Extensions recommandées par projet (liste affichée depuis Open VSX) — testé automatiquement, version web (phase 5)
 - ✅ Thèmes d'icônes et de couleurs via extensions
+- ✅ Installation d'extensions sur la version installée (Windows + Linux) : 10 extensions courantes (Prettier, ESLint, GitLens, YAML, EditorConfig, Intelephense, Error Lens, Todo Tree, Live Server…) installées, actives ; Prettier et YAML fonctionnent — testé automatiquement (phase 19)
+- ⚠️ Python : l'extension de Microsoft n'existe pas sur Open VSX (non testée)
+- ✅ Assistant : erreurs du service expliquées en français (clé, introuvable, limite, panne), jamais bloqué — testé (phase 17)
+- ✅ Espace Cody avec un dossier Windows (espaces, accents), redémarrage — testé (phase 18)
+- ✅ Git avec mot de passe (envoi/récupération), aucun secret écrit — testé Linux + Windows (phase 16)
 
 ## 8. Personnalisation
 - ✅ Paramètres (interface graphique + `settings.json`, qui s'ouvre dans une fenêtre flottante) — testé automatiquement, version web (phase 5)
