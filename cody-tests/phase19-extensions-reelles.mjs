@@ -126,7 +126,14 @@ try {
   // 2) Les extensions sont actives (liste « extensions en cours d'exécution »)
   await commande('Developer: Show Running Extensions');
   await page.waitForTimeout(4000);
-  const liste = await page.evaluate(() => (document.querySelector('.runtime-extensions-editor') || document.body).innerText.replace(/\s+/g, ' '));
+  // La liste est « paresseuse » (seules les lignes visibles existent) : on la fait défiler en notant tout ce qui apparaît
+  const vues = new Set();
+  const lire = async () => { for (const t of await page.locator('.runtime-extensions-editor .monaco-list-row').allInnerTexts().catch(() => [])) { vues.add(t.replace(/\s+/g, ' ')); } };
+  await lire();
+  await page.locator('.runtime-extensions-editor .monaco-list').first().hover().catch(() => {});
+  for (let i = 0; i < 60; i++) { const avant = vues.size; await page.mouse.wheel(0, 400); await page.waitForTimeout(250); await lire(); if (i > 6 && vues.size === avant && i > 12) { break; } }
+  const liste = [...vues].join(' || ');
+  log(`liste des extensions en cours : ${vues.size} lignes lues`);
   await page.screenshot({ path: path.join(LOGS, 'p19-extensions-actives.png') }).catch(() => {});
   const actives = [], inactives = [];
   for (const [id, nom] of EXTENSIONS) {
@@ -151,10 +158,13 @@ try {
   // 4) L'extension YAML signale l'erreur du fichier cassé
   if (installees.includes('redhat.vscode-yaml')) {
     await ouvrir('config.yaml');
-    const ok = await attendre(async () => {
-      const n = await page.evaluate(() => document.querySelector('#status\\.problems, .statusbar-item[id*="problems"]')?.innerText || '');
-      return /[1-9]/.test(n.replace(/\s+/g, ' ').split(' ')[0] || '');
-    }, 40000);
+    const lireProblemes = () => page.evaluate(() => {
+      const el = document.getElementById('status.problems') || [...document.querySelectorAll('.statusbar-item')].find(e => /rreur|rror/i.test(e.getAttribute('aria-label') || ''));
+      return el ? `${el.getAttribute('aria-label') || ''} | ${el.innerText}`.replace(/\s+/g, ' ') : '';
+    });
+    const ok = await attendre(async () => /[1-9]/.test((await lireProblemes()).split('|')[0] || ''), 60000);
+    log('compteur de problèmes : ' + await lireProblemes());
+    await page.screenshot({ path: path.join(LOGS, 'p19-yaml.png') }).catch(() => {});
     verifier(ok, 'YAML : l’erreur du fichier cassé est signalée (compteur de problèmes)');
   }
 
