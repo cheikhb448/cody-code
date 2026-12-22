@@ -183,15 +183,21 @@ try {
   verifier(/Enregistre ton travail/.test(texteDialogue), 'mise à jour : une confirmation est demandée avant de fermer');
   await pm.locator('.monaco-dialog-box .monaco-button', { hasText: 'Installer maintenant' }).first().click();
   const journalMaj = `${dossierMaj}\\installation.log`;
+  const traceMaj = journalMaj + '.trace';
   const fini = attendre(() => fs.existsSync(journalMaj) && /Installation process succeeded|Setup is complete|Log closed/i.test(fs.readFileSync(journalMaj, 'latin1')), 300000);
   verifier(fini, 'mise à jour : l’installation par-dessus s’est terminée (journal)');
+  if (!fini) {
+    log('trace du programme de relance : ' + (fs.existsSync(traceMaj) ? fs.readFileSync(traceMaj, 'utf8').replace(/\s+/g, ' ').slice(-400) : 'absente'));
+    log('dossier de mise à jour : ' + (fs.existsSync(dossierMaj) ? fs.readdirSync(dossierMaj).join(', ') : 'absent'));
+    log('processus : ' + (spawnSync('tasklist', ['/FI', 'IMAGENAME eq Cody Code.exe'], { encoding: 'utf8' }).stdout || '').replace(/\s+/g, ' ').slice(0, 200));
+  }
   if (fs.existsSync(journalMaj)) { fs.copyFileSync(journalMaj, `${LOGS}\\update-installation.log`); }
-  verifier(/Installation process succeeded/.test(fs.existsSync(journalMaj) ? fs.readFileSync(journalMaj, 'latin1') : ''), 'mise à jour : l’installateur a réussi');
+  verifier(fs.existsSync(journalMaj) && /Installation process succeeded/.test(fs.readFileSync(journalMaj, 'latin1')), 'mise à jour : l’installateur a réussi');
   verifier(telechargements >= 2, 'mise à jour : le fichier a été téléchargé (' + telechargements + ' fois, dont 1 refusé)');
   const tourne = attendre(() => /Cody Code\.exe/i.test(spawnSync('tasklist', ['/FI', 'IMAGENAME eq Cody Code.exe'], { encoding: 'utf8' }).stdout || ''), 120000);
   verifier(tourne, 'mise à jour : Cody Code s’est rouvert tout seul après la mise à jour');
   verifier(attendre(() => !fs.existsSync(`${dossierMaj}\\CodyCodeSetup.exe`), 30000), 'mise à jour : le fichier d’installation est effacé ensuite');
-  verifier(fs.statSync(`${dest}\\${NOM_EXE}`).mtimeMs !== avant || /Installation process succeeded/.test(fs.readFileSync(journalMaj, 'latin1')), 'mise à jour : le programme a bien été réinstallé');
+  verifier(fs.statSync(`${dest}\\${NOM_EXE}`).mtimeMs !== avant || (fs.existsSync(journalMaj) && /Installation process succeeded/.test(fs.readFileSync(journalMaj, 'latin1'))), 'mise à jour : le programme a bien été réinstallé');
   verifier(fs.readFileSync(`${donneesMaj}\\User\\settings.json`, 'utf8') === reglagesMaj, 'mise à jour : les réglages personnels sont conservés');
   verifier(fs.existsSync(`${projet}\\bonjour.txt`), 'mise à jour : les projets sont conservés');
   spawnSync('taskkill', ['/F', '/IM', 'Cody Code.exe'], { encoding: 'utf8' });

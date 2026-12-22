@@ -99,20 +99,29 @@ async function installer(r, contexte) {
 
 /** Windows : un petit programme invisible attend que Cody Code soit fermé, lance l'installation (sans effacer quoi que ce soit d'autre), puis nettoie. */
 function lancerInstallateur(fichier, journal) {
+	const trace = journal + '.trace';
+	const scriptFichier = path.join(path.dirname(fichier), 'maj.ps1');
 	const script = [
-		'$n = $env:CODY_UPD_NAME; $e = $env:CODY_UPD_EXE; $j = $env:CODY_UPD_LOG',
+		'$n = $env:CODY_UPD_NAME; $e = $env:CODY_UPD_EXE; $j = $env:CODY_UPD_LOG; $tr = $env:CODY_UPD_TRACE',
+		'function Note($m) { Add-Content -LiteralPath $tr -Value ((Get-Date -Format o) + " " + $m) }',
+		'Note "attente de la fermeture de $n"',
 		'$t = [Diagnostics.Stopwatch]::StartNew()',
 		'while ((Get-Process -Name $n -ErrorAction SilentlyContinue) -and $t.Elapsed.TotalSeconds -lt 300) { Start-Sleep -Seconds 1 }',
-		'if (Get-Process -Name $n -ErrorAction SilentlyContinue) { exit 2 }',
-		`Start-Process -FilePath $e -ArgumentList @('/SILENT', '/SUPPRESSMSGBOXES', '/NORESTART', '/MERGETASKS=runcode', ('/LOG="' + $j + '"')) -Wait`,
-		'Remove-Item -LiteralPath $e -Force -ErrorAction SilentlyContinue'
-	].join('\n');
-	const enfant = spawn('powershell.exe', ['-NoProfile', '-NonInteractive', '-WindowStyle', 'Hidden', '-ExecutionPolicy', 'Bypass', '-Command', script], {
+		'if (Get-Process -Name $n -ErrorAction SilentlyContinue) { Note "Cody Code encore ouvert : abandon"; exit 2 }',
+		'Note "lancement de l\'installation"',
+		'$p = Start-Process -FilePath $e -ArgumentList @("/SILENT", "/SUPPRESSMSGBOXES", "/NORESTART", "/MERGETASKS=runcode", ("/LOG=`"" + $j + "`"")) -Wait -PassThru',
+		'Note ("installation terminée, code " + $p.ExitCode)',
+		'Remove-Item -LiteralPath $e -Force -ErrorAction SilentlyContinue',
+		'Remove-Item -LiteralPath $PSCommandPath -Force -ErrorAction SilentlyContinue'
+	].join('\r\n');
+	fs.writeFileSync(scriptFichier, '\ufeff' + script, 'utf8'); // BOM : PowerShell lit bien les accents des chemins
+	const enfant = spawn('powershell.exe', ['-NoProfile', '-NonInteractive', '-WindowStyle', 'Hidden', '-ExecutionPolicy', 'Bypass', '-File', scriptFichier], {
 		detached: true,
 		stdio: 'ignore',
 		windowsHide: true,
-		env: { ...process.env, CODY_UPD_NAME: path.parse(process.execPath).name, CODY_UPD_EXE: fichier, CODY_UPD_LOG: journal }
+		env: { ...process.env, CODY_UPD_NAME: path.parse(process.execPath).name, CODY_UPD_EXE: fichier, CODY_UPD_LOG: journal, CODY_UPD_TRACE: trace }
 	});
+	enfant.on('error', () => { /* ignoré : l'utilisateur pourra relancer la mise à jour */ });
 	enfant.unref();
 }
 
