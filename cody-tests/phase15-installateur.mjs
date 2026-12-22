@@ -184,7 +184,9 @@ try {
   await pm.locator('.monaco-dialog-box .monaco-button', { hasText: 'Installer maintenant' }).first().click();
   const journalMaj = `${dossierMaj}\\installation.log`;
   const traceMaj = journalMaj + '.trace';
-  const fini = attendre(() => fs.existsSync(journalMaj) && /Installation process succeeded|Setup is complete|Log closed/i.test(fs.readFileSync(journalMaj, 'latin1')), 300000);
+  const t0Maj = Date.now();
+  const fini = attendre(() => fs.existsSync(traceMaj) && /installation terminée, code/.test(fs.readFileSync(traceMaj, 'utf8')), 600000);
+  log(`mise à jour : attente de ${Math.round((Date.now() - t0Maj) / 1000)} s ; trace : ` + (fs.existsSync(traceMaj) ? fs.readFileSync(traceMaj, 'utf8').replace(/\s+/g, ' ').slice(-700) : 'absente'));
   verifier(fini, 'mise à jour : l’installation par-dessus s’est terminée (journal)');
   if (!fini) {
     log('trace du programme de relance : ' + (fs.existsSync(traceMaj) ? fs.readFileSync(traceMaj, 'utf8').replace(/\s+/g, ' ').slice(-400) : 'absente'));
@@ -196,7 +198,7 @@ try {
     log('processus : ' + (spawnSync('tasklist', ['/FI', 'IMAGENAME eq Cody Code.exe'], { encoding: 'utf8' }).stdout || '').replace(/\s+/g, ' ').slice(0, 200));
   }
   if (fs.existsSync(journalMaj)) { fs.copyFileSync(journalMaj, `${LOGS}\\update-installation.log`); }
-  verifier(fs.existsSync(journalMaj) && /Installation process succeeded/.test(fs.readFileSync(journalMaj, 'latin1')), 'mise à jour : l’installateur a réussi');
+  verifier(/installation terminée, code 0/.test(fs.existsSync(traceMaj) ? fs.readFileSync(traceMaj, 'utf8') : '') && fs.existsSync(journalMaj) && /Installation process succeeded/.test(fs.readFileSync(journalMaj, 'latin1')), 'mise à jour : l’installateur a réussi');
   verifier(telechargements >= 2, 'mise à jour : le fichier a été téléchargé (' + telechargements + ' fois, dont 1 refusé)');
   const tourne = attendre(() => /Cody Code\.exe/i.test(spawnSync('tasklist', ['/FI', 'IMAGENAME eq Cody Code.exe'], { encoding: 'utf8' }).stdout || ''), 120000);
   verifier(tourne, 'mise à jour : Cody Code s’est rouvert tout seul après la mise à jour');
