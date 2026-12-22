@@ -6,7 +6,7 @@ const vscode = require('vscode');
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
-const { spawn } = require('child_process');
+const { spawn, execFile } = require('child_process');
 const { choisirMiseAJour } = require('./lib/choisir');
 const { lireJson, telecharger } = require('./lib/reseau');
 
@@ -93,36 +93,54 @@ async function installer(r, contexte) {
 		try { fs.rmSync(fichier, { force: true }); } catch { /* ignoré */ }
 		return;
 	}
-	lancerInstallateur(fichier, journal);
+	await lancerInstallateur(fichier, journal);
 	await vscode.commands.executeCommand('workbench.action.quit');
 }
 
-/** Windows : un petit programme invisible attend que Cody Code soit fermé, lance l'installation (sans effacer quoi que ce soit d'autre), puis nettoie. */
+/**
+ * Windows : un petit programme invisible attend que Cody Code soit fermé, lance l'installation (sans effacer quoi que ce soit d'autre), puis nettoie.
+ * Il est démarré par le planificateur de tâches de Windows : ainsi il survit à la fermeture de Cody Code (un programme lancé directement
+ * par l'extension peut être arrêté en même temps qu'elle).
+ */
 function lancerInstallateur(fichier, journal) {
+	return new Promise(resolve => lancerInstallateurSuite(fichier, journal, resolve));
+}
+
+function lancerInstallateurSuite(fichier, journal, fini) {
 	const trace = journal + '.trace';
+	const note = m => { try { fs.appendFileSync(trace, `${new Date().toISOString()} [extension] ${m}\r\n`); } catch { /* ignoré */ } };
 	const scriptFichier = path.join(path.dirname(fichier), 'maj.ps1');
+	const lit = t => `'${String(t).replace(/'/g, "''")}'`; // texte littéral PowerShell
 	const script = [
-		'$n = $env:CODY_UPD_NAME; $e = $env:CODY_UPD_EXE; $j = $env:CODY_UPD_LOG; $tr = $env:CODY_UPD_TRACE',
-		'function Note($m) { Add-Content -LiteralPath $tr -Value ((Get-Date -Format o) + " " + $m) }',
+		`$n = ${lit(path.parse(process.execPath).name)}; $e = ${lit(fichier)}; $j = ${lit(journal)}; $tr = ${lit(trace)}`,
+		'function Note($m) { Add-Content -LiteralPath $tr -Value ((Get-Date -Format o) + " [script] " + $m) }',
 		'Note "attente de la fermeture de $n"',
 		'$t = [Diagnostics.Stopwatch]::StartNew()',
 		'while ((Get-Process -Name $n -ErrorAction SilentlyContinue) -and $t.Elapsed.TotalSeconds -lt 300) { Start-Sleep -Seconds 1 }',
-		'if (Get-Process -Name $n -ErrorAction SilentlyContinue) { Note "Cody Code encore ouvert : abandon"; exit 2 }',
+		'if (Get-Process -Name $n -ErrorAction SilentlyContinue) { Note "Cody Code encore ouvert : abandon"; schtasks /Delete /TN CodyCodeUpdate /F | Out-Null; exit 2 }',
 		'Note "lancement de l\'installation"',
 		'$p = Start-Process -FilePath $e -ArgumentList @("/SILENT", "/SUPPRESSMSGBOXES", "/NORESTART", "/MERGETASKS=runcode", ("/LOG=`"" + $j + "`"")) -Wait -PassThru',
 		'Note ("installation terminée, code " + $p.ExitCode)',
 		'Remove-Item -LiteralPath $e -Force -ErrorAction SilentlyContinue',
+		'schtasks /Delete /TN CodyCodeUpdate /F | Out-Null',
 		'Remove-Item -LiteralPath $PSCommandPath -Force -ErrorAction SilentlyContinue'
 	].join('\r\n');
 	fs.writeFileSync(scriptFichier, '\ufeff' + script, 'utf8'); // BOM : PowerShell lit bien les accents des chemins
-	const enfant = spawn('powershell.exe', ['-NoProfile', '-NonInteractive', '-WindowStyle', 'Hidden', '-ExecutionPolicy', 'Bypass', '-File', scriptFichier], {
-		detached: true,
-		stdio: 'ignore',
-		windowsHide: true,
-		env: { ...process.env, CODY_UPD_NAME: path.parse(process.execPath).name, CODY_UPD_EXE: fichier, CODY_UPD_LOG: journal, CODY_UPD_TRACE: trace }
+	const commande = `powershell.exe -NoProfile -NonInteractive -WindowStyle Hidden -ExecutionPolicy Bypass -File "${scriptFichier}"`;
+	const direct = () => {
+		note('lancement direct');
+		const enfant = spawn('powershell.exe', ['-NoProfile', '-NonInteractive', '-WindowStyle', 'Hidden', '-ExecutionPolicy', 'Bypass', '-File', scriptFichier], { detached: true, stdio: 'ignore', windowsHide: true });
+		enfant.on('error', e => note('erreur : ' + e.message));
+		enfant.unref();
+	};
+	execFile('schtasks.exe', ['/Create', '/TN', 'CodyCodeUpdate', '/SC', 'ONCE', '/ST', '23:59', '/TR', commande, '/F'], { windowsHide: true, timeout: 30000 }, (e1, sortie1, erreur1) => {
+		if (e1) { note('création de la tâche impossible : ' + String(erreur1 || e1.message).trim().slice(0, 200)); direct(); return fini(); }
+		execFile('schtasks.exe', ['/Run', '/TN', 'CodyCodeUpdate'], { windowsHide: true, timeout: 30000 }, (e2, sortie2, erreur2) => {
+			if (e2) { note('démarrage de la tâche impossible : ' + String(erreur2 || e2.message).trim().slice(0, 200)); direct(); return fini(); }
+			note('tâche planifiée démarrée');
+			fini();
+		});
 	});
-	enfant.on('error', () => { /* ignoré : l'utilisateur pourra relancer la mise à jour */ });
-	enfant.unref();
 }
 
 function activate(contexte) {

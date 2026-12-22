@@ -188,6 +188,8 @@ try {
   verifier(fini, 'mise à jour : l’installation par-dessus s’est terminée (journal)');
   if (!fini) {
     log('trace du programme de relance : ' + (fs.existsSync(traceMaj) ? fs.readFileSync(traceMaj, 'utf8').replace(/\s+/g, ' ').slice(-400) : 'absente'));
+    log('fenêtre de l’appli : ' + (pm.isClosed() ? 'fermée' : 'toujours ouverte'));
+    await pm.screenshot({ path: `${LOGS}\\p15-maj-echec.png` }).catch(() => {});
     log('dossier de mise à jour : ' + (fs.existsSync(dossierMaj) ? fs.readdirSync(dossierMaj).join(', ') : 'absent'));
     log('processus : ' + (spawnSync('tasklist', ['/FI', 'IMAGENAME eq Cody Code.exe'], { encoding: 'utf8' }).stdout || '').replace(/\s+/g, ' ').slice(0, 200));
   }
