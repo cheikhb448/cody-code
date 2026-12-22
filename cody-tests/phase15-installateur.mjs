@@ -5,6 +5,9 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { spawnSync, execFileSync } from 'node:child_process';
 import { pathToFileURL } from 'node:url';
+import http from 'node:http';
+import crypto from 'node:crypto';
+import os from 'node:os';
 
 const lignes = [];
 const log = m => { console.log(m); lignes.push(m); };
@@ -117,6 +120,84 @@ try {
   await page.screenshot({ path: `${LOGS}\\p15-installe.png` }).catch(() => {});
   await app.close().catch(() => {}); app = undefined;
   await new Promise(r => setTimeout(r, 4000));
+
+  // 5b) Mise à jour en un clic : un faux « GitHub » local propose une version plus récente (le vrai installateur sert de « nouvelle version »)
+  const resMaj = trouverRessources();
+  const commit = JSON.parse(fs.readFileSync(`${resMaj}\\product.json`, 'utf8')).commit;
+  verifier(fs.existsSync(`${resMaj}\\extensions\\cody-update\\package.json`), 'extension « Mise à jour » installée');
+  verifier(/^[0-9a-f]{40}$/.test(commit || ''), 'la version installée connaît son numéro de version (commit ' + String(commit).slice(0, 8) + ')');
+  const taille = fs.statSync(setup).size;
+  const empreinte = await new Promise((ok, ko) => { const h = crypto.createHash('sha256'); fs.createReadStream(setup).on('data', d => h.update(d)).on('end', () => ok(h.digest('hex'))).on('error', ko); });
+  let digestPropose = '0'.repeat(64); // d'abord une MAUVAISE empreinte : le fichier doit être refusé
+  let telechargements = 0;
+  const faux = http.createServer((req, res) => {
+    if (req.url === '/releases') {
+      const asset = { name: 'CodyCodeSetup.exe', size: taille, digest: 'sha256:' + digestPropose, browser_download_url: `http://127.0.0.1:${faux.address().port}/CodyCodeSetup.exe` };
+      res.writeHead(200, { 'Content-Type': 'application/json' });
+      return res.end(JSON.stringify([
+        { tag_name: 'test-999', target_commitish: 'f'.repeat(40), created_at: '2099-01-01T00:00:00Z', prerelease: false, draft: false, html_url: 'https://github.com/cheikhb448/cody-code/releases/tag/test-999', assets: [asset] },
+        { tag_name: 'test-installee', target_commitish: commit, created_at: '2020-01-01T00:00:00Z', prerelease: true, draft: false, html_url: 'https://github.com/cheikhb448/cody-code/releases/tag/test-installee', assets: [] }
+      ]));
+    }
+    if (req.url === '/CodyCodeSetup.exe') { telechargements++; res.writeHead(200, { 'Content-Length': taille }); return fs.createReadStream(setup).pipe(res); }
+    res.writeHead(404); res.end();
+  });
+  await new Promise(r => faux.listen(0, '127.0.0.1', r));
+  const donneesMaj = `${TMP}\\p15u-data`;
+  fs.rmSync(donneesMaj, { recursive: true, force: true });
+  fs.mkdirSync(`${donneesMaj}\\User`, { recursive: true });
+  const reglagesMaj = JSON.stringify({ 'security.workspace.trust.enabled': false, 'window.dialogStyle': 'custom', 'editor.fontSize': 17 });
+  fs.writeFileSync(`${donneesMaj}\\User\\settings.json`, reglagesMaj);
+  const dossierMaj = `${os.tmpdir()}\\cody-update`;
+  fs.rmSync(dossierMaj, { recursive: true, force: true });
+  const { _electron: electronMaj } = await import(pathToFileURL(process.env.PW_PATH || 'C:/cody-tmp/pw/node_modules/playwright/index.mjs').href);
+  app = await electronMaj.launch({ executablePath: `${dest}\\${NOM_EXE}`, args: [`--user-data-dir=${donneesMaj}`, `--extensions-dir=${TMP}\\p15u-ext`, projet], env: { ...process.env, CODY_UPDATE_URL_TEST: `http://127.0.0.1:${faux.address().port}/releases` }, timeout: 120000 });
+  const pm = await app.firstWindow();
+  await pm.waitForSelector('.monaco-workbench', { timeout: 120000 });
+  await pm.waitForTimeout(8000);
+  const lancerRecherche = async () => {
+    await pm.keyboard.press('F1');
+    await pm.waitForSelector('.quick-input-widget input', { state: 'visible', timeout: 15000 });
+    await pm.keyboard.type('Rechercher une mise à jour', { delay: 25 });
+    await pm.waitForTimeout(1500);
+    await pm.keyboard.press('Enter');
+  };
+  const notif = async (re, ms = 30000) => { const fin = Date.now() + ms; while (Date.now() < fin) { const t = (await pm.locator('.notification-toast').allInnerTexts().catch(() => [])).join(' | ').replace(/\s+/g, ' '); if (re.test(t)) return t; await pm.waitForTimeout(500); } return ''; };
+  // a) mauvaise empreinte : proposé, téléchargé, REFUSÉ, rien d'installé
+  await lancerRecherche();
+  const propose = await notif(/nouvelle version de Cody Code est disponible/i);
+  verifier(!!propose, 'mise à jour : la nouvelle version est proposée (' + propose.slice(0, 90) + ')');
+  await pm.locator('.notification-toast .monaco-button', { hasText: 'Mettre à jour' }).first().click();
+  const refus = await notif(/ne correspond pas|supprimé par sécurité/i, 120000);
+  verifier(!!refus, 'mise à jour : un fichier dont l’empreinte est fausse est refusé');
+  verifier(!fs.existsSync(`${dossierMaj}\\CodyCodeSetup.exe`), 'mise à jour : le fichier refusé est supprimé');
+  await pm.locator('.notification-toast .codicon-notifications-clear, .notification-toast .codicon-close').first().click({ timeout: 3000 }).catch(() => {});
+  // b) bonne empreinte : téléchargé, confirmation demandée, fermeture, installation par-dessus, réouverture
+  digestPropose = empreinte;
+  const avant = fs.statSync(`${dest}\\${NOM_EXE}`).mtimeMs;
+  await lancerRecherche();
+  await notif(/nouvelle version de Cody Code est disponible/i);
+  await pm.locator('.notification-toast .monaco-button', { hasText: 'Mettre à jour' }).first().click();
+  await pm.waitForSelector('.monaco-dialog-box', { timeout: 180000 });
+  const texteDialogue = (await pm.locator('.monaco-dialog-box').first().innerText()).replace(/\s+/g, ' ');
+  verifier(/Enregistre ton travail/.test(texteDialogue), 'mise à jour : une confirmation est demandée avant de fermer');
+  await pm.locator('.monaco-dialog-box .monaco-button', { hasText: 'Installer maintenant' }).first().click();
+  const journalMaj = `${dossierMaj}\\installation.log`;
+  const fini = attendre(() => fs.existsSync(journalMaj) && /Installation process succeeded|Setup is complete|Log closed/i.test(fs.readFileSync(journalMaj, 'latin1')), 300000);
+  verifier(fini, 'mise à jour : l’installation par-dessus s’est terminée (journal)');
+  if (fs.existsSync(journalMaj)) { fs.copyFileSync(journalMaj, `${LOGS}\\update-installation.log`); }
+  verifier(/Installation process succeeded/.test(fs.existsSync(journalMaj) ? fs.readFileSync(journalMaj, 'latin1') : ''), 'mise à jour : l’installateur a réussi');
+  verifier(telechargements >= 2, 'mise à jour : le fichier a été téléchargé (' + telechargements + ' fois, dont 1 refusé)');
+  const tourne = attendre(() => /Cody Code\.exe/i.test(spawnSync('tasklist', ['/FI', 'IMAGENAME eq Cody Code.exe'], { encoding: 'utf8' }).stdout || ''), 120000);
+  verifier(tourne, 'mise à jour : Cody Code s’est rouvert tout seul après la mise à jour');
+  verifier(attendre(() => !fs.existsSync(`${dossierMaj}\\CodyCodeSetup.exe`), 30000), 'mise à jour : le fichier d’installation est effacé ensuite');
+  verifier(fs.statSync(`${dest}\\${NOM_EXE}`).mtimeMs !== avant || /Installation process succeeded/.test(fs.readFileSync(journalMaj, 'latin1')), 'mise à jour : le programme a bien été réinstallé');
+  verifier(fs.readFileSync(`${donneesMaj}\\User\\settings.json`, 'utf8') === reglagesMaj, 'mise à jour : les réglages personnels sont conservés');
+  verifier(fs.existsSync(`${projet}\\bonjour.txt`), 'mise à jour : les projets sont conservés');
+  spawnSync('taskkill', ['/F', '/IM', 'Cody Code.exe'], { encoding: 'utf8' });
+  faux.close();
+  app = undefined;
+  await new Promise(r => setTimeout(r, 5000));
 
   // 6) Désinstallation
   const u = spawnSync(`"${dest}\\unins000.exe" /VERYSILENT /SUPPRESSMSGBOXES /NORESTART`, { shell: true, encoding: 'utf8', timeout: 300000, windowsVerbatimArguments: true });

@@ -1,0 +1,47 @@
+{
+  "name": "cody-update",
+  "displayName": "Cody Code - Mise à jour",
+  "description": "Cherche une nouvelle version de Cody Code et l'installe par-dessus l'ancienne en un clic (réglages, extensions et projets conservés).",
+  "publisher": "cody-code",
+  "license": "MIT",
+  "version": "1.0.0",
+  "engines": {
+    "vscode": "^1.100.0"
+  },
+  "categories": [
+    "Other"
+  ],
+  "extensionKind": [
+    "ui",
+    "workspace"
+  ],
+  "main": "./extension.js",
+  "activationEvents": [
+    "onStartupFinished"
+  ],
+  "capabilities": {
+    "virtualWorkspaces": true,
+    "untrustedWorkspaces": {
+      "supported": true
+    }
+  },
+  "contributes": {
+    "commands": [
+      {
+        "command": "cody.update.check",
+        "title": "Cody Code : Rechercher une mise à jour"
+      }
+    ],
+    "configuration": {
+      "title": "Mise à jour de Cody Code",
+      "properties": {
+        "cody.update.autoCheck": {
+          "type": "boolean",
+          "default": true,
+          "scope": "application",
+          "markdownDescription": "Une fois par jour, Cody Code regarde sur GitHub s'il existe une version plus récente et te le propose. Rien n'est téléchargé ni installé sans ton clic. Aucune information sur toi n'est envoyée."
+        }
+      }
+    }
+  }
+}

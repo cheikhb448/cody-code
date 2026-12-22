@@ -162,6 +162,10 @@ jobs:
         if: always()
         run: node cody-tests/phase4-assistant.mjs
 
+      - name: Test - mise à jour en un clic, logique et téléchargement (phase 20)
+        if: always()
+        run: node cody-tests/phase20-miseajour-unitaire.cjs
+
       - name: Test - Cody Assistant quand le service d'IA va mal (phase 17)
         if: always()
         run: node cody-tests/phase17-assistant-erreurs.mjs

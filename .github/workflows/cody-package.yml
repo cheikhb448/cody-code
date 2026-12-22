@@ -22,6 +22,7 @@ on:
       - 'product.json'
       - 'extensions/theme-defaults/**'
       - 'extensions/cody-space/**'
+      - 'extensions/cody-update/**'
 
 permissions:
   contents: write   # captures d écran (branches ci-captures) et publication des fichiers de test
