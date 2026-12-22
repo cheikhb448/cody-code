@@ -188,6 +188,8 @@ try {
   verifier(fini, 'mise à jour : l’installation par-dessus s’est terminée (journal)');
   if (!fini) {
     log('trace du programme de relance : ' + (fs.existsSync(traceMaj) ? fs.readFileSync(traceMaj, 'utf8').replace(/\s+/g, ' ').slice(-400) : 'absente'));
+    log('fenêtres côté programme principal : ' + await app?.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows().map(w => `${w.isVisible() ? 'visible' : 'cachée'} ${w.getTitle().slice(0, 40)}`).join(' ; ')).catch(e => 'inaccessible : ' + String(e.message).slice(0, 80)));
+    log('processus (détail) : ' + (spawnSync('powershell', ['-NoProfile', '-Command', "Get-CimInstance Win32_Process -Filter \"Name='Cody Code.exe'\" | ForEach-Object { $_.ProcessId.ToString() + ' ' + ($_.CommandLine -replace '\\s+',' ').Substring(0, [Math]::Min(110, $_.CommandLine.Length)) }"], { encoding: 'utf8' }).stdout || '').replace(/\s+/g, ' ').slice(0, 900));
     log('fenêtre de l’appli : ' + (pm.isClosed() ? 'fermée' : 'toujours ouverte'));
     await pm.screenshot({ path: `${LOGS}\\p15-maj-echec.png` }).catch(() => {});
     log('dossier de mise à jour : ' + (fs.existsSync(dossierMaj) ? fs.readdirSync(dossierMaj).join(', ') : 'absent'));

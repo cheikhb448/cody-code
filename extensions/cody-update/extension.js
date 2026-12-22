@@ -94,7 +94,14 @@ async function installer(r, contexte) {
 		return;
 	}
 	await lancerInstallateur(fichier, journal);
-	await vscode.commands.executeCommand('workbench.action.quit');
+	const noter = m => { try { fs.appendFileSync(journal + '.trace', `${new Date().toISOString()} [extension] ${m}\r\n`); } catch { /* ignoré */ } };
+	noter('fermeture de Cody Code demandée');
+	try {
+		await vscode.commands.executeCommand('workbench.action.quit');
+		noter('la commande de fermeture est revenue (Cody Code ne s\'est pas fermé tout de suite)');
+	} catch (e) {
+		noter('la fermeture a échoué : ' + String(e && e.message || e).slice(0, 150));
+	}
 }
 
 /**
