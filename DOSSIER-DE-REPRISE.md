@@ -7,6 +7,13 @@
 
 ---
 
+## 23 déc. (soir) — Mise à jour en un clic : TERMINÉE ✅ (Release test-51)
+
+- Cycle entièrement vert (web + Linux + Windows), commit `aa155191`, scénario Windows complet : proposition, empreinte fausse refusée, installation par-dessus, réouverture, réglages et projets conservés.
+- Corrigé : `Start-Process -Wait` attendait aussi Cody Code rouvert (sans fin) ; traces du script en UTF-8 ; test débogage phase14 plus robuste.
+- **Reste** : marquer test-51 comme version validée (`prerelease=false`). Bloqué par le mode automatique : **demander l'accord de Cheikh** avant.
+- Cheikh doit installer test-51 à la main une dernière fois : https://github.com/cheikhb448/cody-code/releases/tag/test-51
+
 ## 4 déc. (soir) — Fin des points « à confirmer » (test-30)
 - Vérifiés sur la version installée : couper/coller de l'explorateur (marchait déjà), expressions surveillées, Zen plein écran, profils, mémoire TypeScript, terminal sans suggestions. Titre de l'assistant non tronqué à 1366 et 1024 px ; plus de « Hello » ni « Layout » dans la barre d'état.
 - Bug trouvé et corrigé : désactiver le mode « PC modeste » effaçait les réglages personnels (`codyLightMode.contribution.ts` : valeurs notées à l'activation, rendues à la désactivation ; un réglage changé à la main entre-temps est gardé).

@@ -6,6 +6,13 @@
 
 ---
 
+## 23 déc. (soir) — Mise à jour en un clic : TERMINÉE ✅ (Release test-51)
+
+- Cycle entièrement vert (web + Linux + Windows), commit `aa155191`, scénario Windows complet : proposition, empreinte fausse refusée, installation par-dessus, réouverture, réglages et projets conservés.
+- Corrigé : `Start-Process -Wait` attendait aussi Cody Code rouvert (sans fin) ; traces du script en UTF-8 ; test débogage phase14 plus robuste.
+- **Reste** : marquer test-51 comme version validée (`prerelease=false`). Bloqué par le mode automatique : **demander l'accord de Cheikh** avant.
+- Cheikh doit installer test-51 à la main une dernière fois : https://github.com/cheikhb448/cody-code/releases/tag/test-51
+
 ## 1. État actuel (à lire en premier)
 
 > **Le fichier `DOSSIER-DE-REPRISE.md` fait foi** (état complet, où est quoi, ce qui reste). Ce fichier-ci garde le journal.

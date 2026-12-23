@@ -58,16 +58,14 @@ Ce qu'il doit être :
 - **Chasse aux bugs « zone par zone » (demande de Cheikh) : TERMINÉE** (7 zones, voir `Reprise.md` « 6–12 déc. »).
 - **Release `test-43`** (commit `fb99ada1`) = dernière version donnée à Cheikh comme « à installer » ; il ne l'a pas encore essayée.
 
-## 3.3 EN COURS : mise à jour automatique en un clic (demandée le 12 déc.)
-But : Cheikh ne veut plus **réinstaller à la main** à chaque version ; Cody Code doit proposer « Nouvelle version disponible → Mettre à jour », télécharger, s'installer **par-dessus** (réglages, extensions, projets conservés) et se rouvrir.
+## 3.3 FAIT : mise à jour automatique en un clic (Release test-51, 23 déc.)
 - Code : **`extensions/cody-update/`** (`extension.js`, `lib/choisir.js` logique pure, `lib/reseau.js` réseau prudent). Commande « Cody Code : Rechercher une mise à jour » + vérification 1×/jour (réglage `cody.update.autoCheck`), 20 s après le démarrage. Windows : installation automatique ; Linux : ouvre la page de téléchargement.
 - Règles de sécurité déjà codées : seules les adresses `https://github.com/cheikhb448/cody-code/releases/download/…/CodyCodeSetup.exe` sont acceptées ; taille bornée ; **empreinte sha256 fournie par GitHub obligatoire** (vérifiée au téléchargement, fichier supprimé si faux) ; redirections limitées aux hôtes GitHub ; rien sans clic de l'utilisateur ; confirmation modale avant de fermer l'appli.
 - **Règle de « version validée »** : seules les Releases **non marquées « pré-version »** et **plus récentes** que la version installée sont proposées. Les builds CI créent toutes les Releases en **pré-version** (même cassées, car la publication est `if: always()`). **Après chaque cycle entièrement vert, c'est moi qui « valide » la Release** : `gh api -X PATCH repos/cheikhb448/cody-code/releases/<id> -F prerelease=false` (l'id : `gh api repos/cheikhb448/cody-code/releases --jq '.[]|select(.tag_name=="test-N")|.id'`). Sans cela, personne ne reçoit de mise à jour.
 - La version installée connaît son numéro via `product.json` → `commit` (= `target_commitish` de la Release).
 - Windows : un script PowerShell (`maj.ps1`, écrit dans `%TEMP%\cody-update\`) est lancé par le **planificateur de tâches** (tâche `CodyCodeUpdate`, car un processus lancé directement par l'extension risquait d'être tué à la fermeture). Il attend que Cody Code soit fermé (jusqu'à 30 min), lance `CodyCodeSetup.exe /SILENT /MERGETASKS=runcode /LOG=…` (réouverture automatique), efface l'installateur, supprime la tâche. Traces dans `installation.log.trace`.
-- **Tests** : `cody-tests/phase20-miseajour-unitaire.cjs` (logique + téléchargement : VERT) ; scénario de bout en bout dans `phase15-installateur.mjs` §5b (faux « GitHub » local via la variable `CODY_UPDATE_URL_TEST`, réservée à `http://127.0.0.1`). État du scénario : proposition ✅, fichier à empreinte fausse refusé et supprimé ✅, confirmation avant fermeture ✅, réglages/projets conservés ✅. **Restait à confirmer** : fermeture → installation par-dessus → réouverture. Constat : dans le test (appli pilotée par Playwright) la commande « quitter » ne ferme pas l'appli ; le script abandonnait après 5 min. Correctifs poussés dans le commit **`7263dae3`** : attente 30 min, message à l'utilisateur « ferme la fenêtre » si l'appli reste ouverte 15 s, et le test ferme la fenêtre lui-même (`app.close()`). **Le run de ce commit est à lire en premier.**
-- Autre point vu : un test Linux flottant (`phase14` « expression surveillée 6*7 » a échoué une fois, vert ensuite) → à surveiller, pas à corriger sans reproduction.
-- **Cette fonction est dans le code mais PAS encore dans une Release** : la prochaine Release sera la 1re à pouvoir se mettre à jour toute seule (Cheikh devra installer cette version-là à la main une dernière fois, puis les suivantes arriveront par la mise à jour).
+- **Tests** : `phase20-miseajour-unitaire.cjs` + `phase15-installateur.mjs` §5b : tout vert (commit `aa155191`).
+- **Release `test-51`** = 1re version qui sait se mettre à jour ; Cheikh doit l'installer à la main une dernière fois.
 
 ## 3.4 Limites connues (à dire honnêtement en 2 lignes si besoin)
 - Textes : ≈ 24 % non traduits ; erreurs Git en anglais ; deux entrées inutiles du menu Comptes ; commande « Distant : afficher le menu… » vide.
@@ -91,8 +89,8 @@ But : Cheikh ne veut plus **réinstaller à la main** à chaque version ; Cody C
 
 # PARTIE 4 — CE QUI RESTE À FAIRE (dans l'ordre)
 
-1. **Finir la mise à jour en un clic** : lire le run du commit `7263dae3` (web + Linux + Windows). Si le scénario §5b de `phase15` est vert partout → c'est fini ; sinon lire la trace (`mise à jour : attente de N s ; trace : …`) et corriger. Puis mettre `FEATURES.md`/`Reprise.md`/`DOSSIER`/ce fichier à jour.
-2. **Publier et valider** : vérifier que la Release du dernier commit vert existe (`gh api repos/cheikhb448/cody-code/releases`), la **valider** (`prerelease=false`, voir 3.3), et dire à Cheikh en 3 lignes : « installe cette version une dernière fois à la main ; ensuite les mises à jour arrivent toutes seules ».
+1. ✅ Mise à jour en un clic : finie et testée.
+2. **Valider test-51** (`prerelease=false`) : bloqué par le mode automatique le 23 déc. → seulement avec l'accord de Cheikh.
 3. **Cheikh essaie** la version et signale ce qui ne va pas (pannes, textes anglais, traces restantes) → reproduire avec l'app extraite (xvfb + Playwright), corriger, tester, publier.
 4. **Nouvelles fonctions « mieux que VS Code »** : Cheikh en a d'autres à donner après l'Espace Cody ; les lui demander en une phrase. Méthode : code → push `cody-main` → test dans `cody-tests/` → cycle vert → Release → `FEATURES.md` → rapport court.
 5. Plus tard : Cody Assistant (réponses en direct, onglet Codebase, images, choix simple d'un service d'IA pour débutant) ; macOS (runner macOS ; non signé) ; Settings Sync sans service Microsoft ; autres magasins d'extensions que Open VSX ; mise à jour de la base VS Code (1.144.0 → plus récente).
@@ -102,4 +100,4 @@ But : Cheikh ne veut plus **réinstaller à la main** à chaque version ; Cody C
 
 # PARTIE 5 — PREMIÈRE RÉPONSE ATTENDUE DANS LA NOUVELLE DISCUSSION
 
-Très courte (3 lignes max) : « J'ai tout repris. En cours : la mise à jour en un clic (il reste à confirmer le test Windows). Je regarde le dernier résultat et je continue. » Puis exécuter PARTIE 4 §1 sans poser de question. Rappeler à Cheikh, une seule fois, que s'il veut tester avant la mise à jour automatique, la dernière version stable est la **test-43**.
+Très courte (3 lignes max) : « J'ai tout repris. La mise à jour en un clic est finie (test-51). » Demander son accord pour valider test-51 s'il ne l'a pas donné ; sinon passer à PARTIE 4 §3.

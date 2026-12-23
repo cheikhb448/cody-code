@@ -133,6 +133,11 @@ Un espace où l'on range des fichiers et dossiers de son ordinateur, sans rien c
 
 ---
 
+## 9quater. Mise à jour en un clic (test-51)
+- ✅ Windows : « Nouvelle version disponible → Mettre à jour », installation par-dessus et réouverture ; réglages et projets conservés
+- ✅ Sécurité : adresse limitée au dépôt, empreinte sha256 obligatoire, rien sans clic
+- Linux : propose d'ouvrir la page de téléchargement (logique testée)
+
 ## Licence et crédits
 Cody Code est basé sur [Code - OSS](https://github.com/microsoft/vscode), publié sous licence MIT par Microsoft. Le nom, le logo et les icônes de « Visual Studio Code » ne sont pas inclus : Cody Code a sa propre identité.
 
