@@ -184,6 +184,10 @@ try {
   await pm.locator('.monaco-dialog-box .monaco-button', { hasText: 'Installer maintenant' }).first().click();
   const journalMaj = `${dossierMaj}\\installation.log`;
   const traceMaj = journalMaj + '.trace';
+  // Le robot de test peut empêcher la fermeture « automatique » : on ferme la fenêtre comme le ferait l'utilisateur si Cody Code ne s'est pas fermé seul
+  await new Promise(r => setTimeout(r, 20000));
+  if (!pm.isClosed()) { log('Cody Code ne s’est pas fermé tout seul dans le test : fermeture de la fenêtre à la main'); await app.close().catch(() => {}); }
+  app = undefined;
   const t0Maj = Date.now();
   const fini = attendre(() => fs.existsSync(traceMaj) && /installation terminée, code/.test(fs.readFileSync(traceMaj, 'utf8')), 600000);
   log(`mise à jour : attente de ${Math.round((Date.now() - t0Maj) / 1000)} s ; trace : ` + (fs.existsSync(traceMaj) ? fs.readFileSync(traceMaj, 'utf8').replace(/\s+/g, ' ').slice(-700) : 'absente'));

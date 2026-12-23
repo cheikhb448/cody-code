@@ -99,6 +99,8 @@ async function installer(r, contexte) {
 	try {
 		await vscode.commands.executeCommand('workbench.action.quit');
 		noter('la commande de fermeture est revenue (Cody Code ne s\'est pas fermé tout de suite)');
+		// Si Cody Code est encore là 15 s plus tard (fermeture refusée, fenêtre qui hésite…), on le dit : l'installation démarre dès que l'utilisateur ferme la fenêtre
+		setTimeout(() => vscode.window.showInformationMessage('Cody Code ne s\'est pas fermé tout seul. Ferme la fenêtre (la croix en haut à droite) : la mise à jour démarrera aussitôt et Cody Code se rouvrira.'), 15000);
 	} catch (e) {
 		noter('la fermeture a échoué : ' + String(e && e.message || e).slice(0, 150));
 	}
@@ -123,7 +125,7 @@ function lancerInstallateurSuite(fichier, journal, fini) {
 		'function Note($m) { Add-Content -LiteralPath $tr -Value ((Get-Date -Format o) + " [script] " + $m) }',
 		'Note "attente de la fermeture de $n"',
 		'$t = [Diagnostics.Stopwatch]::StartNew()',
-		'while ((Get-Process -Name $n -ErrorAction SilentlyContinue) -and $t.Elapsed.TotalSeconds -lt 300) { Start-Sleep -Seconds 1 }',
+		'while ((Get-Process -Name $n -ErrorAction SilentlyContinue) -and $t.Elapsed.TotalSeconds -lt 1800) { Start-Sleep -Seconds 1 }',
 		'if (Get-Process -Name $n -ErrorAction SilentlyContinue) { Note "Cody Code encore ouvert : abandon"; schtasks /Delete /TN CodyCodeUpdate /F | Out-Null; exit 2 }',
 		'Note "lancement de l\'installation"',
 		'$p = Start-Process -FilePath $e -ArgumentList @("/SILENT", "/SUPPRESSMSGBOXES", "/NORESTART", "/MERGETASKS=runcode", ("/LOG=`"" + $j + "`"")) -Wait -PassThru',
