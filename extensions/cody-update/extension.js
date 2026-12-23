@@ -122,7 +122,7 @@ function lancerInstallateurSuite(fichier, journal, fini) {
 	const lit = t => `'${String(t).replace(/'/g, "''")}'`; // texte littéral PowerShell
 	const script = [
 		`$n = ${lit(path.parse(process.execPath).name)}; $e = ${lit(fichier)}; $j = ${lit(journal)}; $tr = ${lit(trace)}`,
-		'function Note($m) { Add-Content -LiteralPath $tr -Value ((Get-Date -Format o) + " [script] " + $m) }',
+		'function Note($m) { Add-Content -Encoding UTF8 -LiteralPath $tr -Value ((Get-Date -Format o) + " [script] " + $m) }',
 		'Note "attente de la fermeture de $n"',
 		'$t = [Diagnostics.Stopwatch]::StartNew()',
 		'while ((Get-Process -Name $n -ErrorAction SilentlyContinue) -and $t.Elapsed.TotalSeconds -lt 1800) { Start-Sleep -Seconds 1 }',

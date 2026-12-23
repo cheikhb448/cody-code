@@ -115,12 +115,19 @@ try {
     await page.keyboard.press('Control+Shift+d');
     const entete = page.locator('.debug-viewlet .pane-header', { hasText: /Espion|Watch/i }).first();
     await entete.waitFor({ timeout: 20000 });
-    await entete.hover();
-    await entete.locator('[aria-label*="expression" i]').first().click();
-    await page.waitForTimeout(800);
-    await page.keyboard.type('6*7', { delay: 40 });
-    await page.keyboard.press('Enter');
-    const ok = await attendre(async () => /6\*7[\s=:]*42/.test((await page.locator('.debug-viewlet').first().innerText()).replace(/\s+/g, ' ')), 20000);
+    // Le débogueur peut reprendre le focus juste après l'arrêt d'entrée : on attend la zone de saisie, et on réessaie
+    const champ = page.locator('.debug-viewlet input[type="text"]').first();
+    let ok = false;
+    for (let n = 1; n <= 3 && !ok; n++) {
+      await entete.hover();
+      await entete.locator('[aria-label*="expression" i]').first().click();
+      try {
+        await champ.waitFor({ timeout: 5000 });
+        await champ.pressSequentially('6*7', { delay: 40 });
+        await champ.press('Enter');
+      } catch (e) { log(`expression surveillée : essai ${n} sans zone de saisie`); continue; }
+      ok = await attendre(async () => /6\*7[\s=:]*42/.test((await page.locator('.debug-viewlet').first().innerText()).replace(/\s+/g, ' ')), 10000);
+    }
     verifier(ok, 'débogage : expression surveillée « 6*7 » évaluée à 42');
     await page.screenshot({ path: `${LOGS}/p14-espion.png` });
     await page.keyboard.press('Shift+F5');
