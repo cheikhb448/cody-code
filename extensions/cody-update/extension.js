@@ -128,7 +128,9 @@ function lancerInstallateurSuite(fichier, journal, fini) {
 		'while ((Get-Process -Name $n -ErrorAction SilentlyContinue) -and $t.Elapsed.TotalSeconds -lt 1800) { Start-Sleep -Seconds 1 }',
 		'if (Get-Process -Name $n -ErrorAction SilentlyContinue) { Note "Cody Code encore ouvert : abandon"; schtasks /Delete /TN CodyCodeUpdate /F | Out-Null; exit 2 }',
 		'Note "lancement de l\'installation"',
-		'$p = Start-Process -FilePath $e -ArgumentList @("/SILENT", "/SUPPRESSMSGBOXES", "/NORESTART", "/MERGETASKS=runcode", ("/LOG=`"" + $j + "`"")) -Wait -PassThru',
+		// PAS de « Start-Process -Wait » : il attendrait aussi Cody Code, rouvert par l'installateur (donc sans fin)
+		'$p = Start-Process -FilePath $e -ArgumentList @("/SILENT", "/SUPPRESSMSGBOXES", "/NORESTART", "/MERGETASKS=runcode", ("/LOG=`"" + $j + "`"")) -PassThru',
+		'$null = $p.Handle; $p.WaitForExit()',
 		'Note ("installation terminée, code " + $p.ExitCode)',
 		'Remove-Item -LiteralPath $e -Force -ErrorAction SilentlyContinue',
 		'schtasks /Delete /TN CodyCodeUpdate /F | Out-Null',
