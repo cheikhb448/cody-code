@@ -1,92 +1,105 @@
 # 🔁 REPRISE — NOUVELLE DISCUSSION (Cody Code)
 
-> **Message pour toi, Claude :** Cheikh vient de te coller ce fichier au début d'une nouvelle discussion (la précédente a atteint la limite du plan gratuit). Lis-le en entier : il contient tout l'état exact. Ensuite lis `Reprise.md`, `FEATURES.md` et `DOSSIER-DE-REPRISE.md` (dans le dépôt, et aussi dans les documents du projet : `claude/DOSSIER-DE-REPRISE.md`) pour le détail.
-> **Dernière mise à jour : 12 déc. 2026.** Aucun secret dans ce fichier.
+> **Message pour toi, Claude :** Cheikh vient de te coller ce fichier (ou de te demander de le lire) au début d'une nouvelle discussion, car la précédente a atteint la limite de son plan gratuit. Lis-le en entier : il contient l'état exact. Pour plus de détail : `Reprise.md` (journal), `FEATURES.md` (fonctions testées), `DOSSIER-DE-REPRISE.md` (historique complet), `WORKFLOW.md`. Ces fichiers sont dans le dépôt ET dans les documents du projet (`claude/…`, outil Projects).
+> **Dernière mise à jour : 23 déc. 2026.** Aucun secret dans ce fichier.
 
 ---
 
-## 1. Qui est Cheikh et comment travailler (OBLIGATOIRE)
+# PARTIE 1 — LE PROJET (en simple)
 
-- Cheikh, francophone, plan **gratuit** de Claude (la limite fond vite → garde tes messages **courts**, évite de relire de gros fichiers inutilement). PC Acer TravelMate (i3, **4 Go RAM**, disque dur HDD), Windows 10.
-- **Rapports très courts, simples, sans jargon.** Il déteste les longs messages « presque inutiles ». Le détail technique va dans les fichiers, pas dans le chat.
-- **Étape par étape** : faire → vérifier → étape suivante. Quand tout est fini : tester dans l'environnement et chercher erreurs + failles de sécurité. **Qualité avant vitesse.**
-- **Mode automatique** : ne lui pose plus de questions de confirmation (il l'a demandé). Décide, fais, dis ce que tu as décidé.
-- Quand il écrit « Continue » : reprendre à partir de ce fichier + `Reprise.md`.
-- Si le système dit qu'il n'a pas eu de nouvelles : envoyer un message très court avec `SendUserMessage`, puis continuer.
-- **Sécurité : s'il colle un token GitHub dans le chat → ne jamais l'écrire, le stocker ni l'utiliser ; lui rappeler de le supprimer.** L'accès au dépôt passe par l'outil `add_repo` (droit de push), pas par un token.
-- Tenir à jour après chaque étape : `Reprise.md`, `FEATURES.md` (✅ seulement si **réellement testé**), `DOSSIER-DE-REPRISE.md` (+ copie dans le document de projet `claude/DOSSIER-DE-REPRISE.md` avec l'outil Projects ; si l'écriture est refusée, relire le document puis réécrire avec le même `local_path`). Mettre aussi la mémoire (`/projects/01a15e8c-e5b2-7720-87df-1f0135ed3278/areas/cody-code.md`) quand il dit une nouvelle demande durable.
+**Cody Code** est un éditeur de code pour ordinateur, créé par Cheikh : une « autre version de VS Code » (l'éditeur gratuit et libre de Microsoft), avec son propre look (bleu-nuit), entièrement **en français**, sans aucun service Microsoft, et avec un assistant intelligent intégré, **Cody Assistant**, dans un panneau à droite.
 
-## 2. Le projet en 5 lignes
+Ce qu'il doit être :
+- Faire **tout ce que fait VS Code** (éditer, chercher, terminal, Git, débogage, extensions…).
+- Avoir **son propre design** (copié sur la capture d'écran de Cheikh) et son propre nom/logo.
+- Ne rien envoyer à Microsoft ; installer les extensions depuis **Open VSX** (magasin libre) ; ne jamais envoyer de données à une IA **sans l'accord** de l'utilisateur.
+- Être léger pour un **petit PC** (Cheikh a un Acer i3, 4 Go de RAM, disque dur, Windows 10).
+- Offrir des **fonctions « mieux que VS Code »** imaginées par Cheikh (la 1re est faite : l'**Espace Cody**).
 
-1. **Cody Code** = fork de VS Code OSS 1.144.0 (licence MIT) avec toutes les fonctions de VS Code, design bleu-nuit propre, assistant « Cody Assistant » à droite, interface en français, extensions via Open VSX, aucun service Microsoft.
-2. Dépôt : **`cheikhb448/cody-code`**, branche de travail **`cody-main`** (ne **jamais** écraser `main`, qui contient seulement le README et Tests.py de Cheikh). Clone local attendu : `/home/claude/cody-code` (si la session est neuve : outil `add_repo` puis `git clone`, puis `register_repo_root`).
-3. **Rien ne se compile ni ne se teste en local** (pas d'Electron, pas de compilateur TypeScript) : tout passe par **GitHub Actions** (≈ 1 h par cycle). Workflows : `cody-build.yml` (web + tests Playwright `cody-tests/*`) et `cody-package.yml` (paquets Linux/Windows + test bureau `phase8-bureau.mjs` + Release `test-N`).
-4. Lire les résultats : `gh api repos/cheikhb448/cody-code/actions/runs?...` puis `.../jobs`, et les messages de test via `gh api repos/cheikhb448/cody-code/check-runs/<job_id>/annotations`. **Pas de GraphQL** (`gh release list/download` bloqués) → utiliser `gh api` REST. Captures d'écran des tests : branches `ci-captures` (Linux/web) et `ci-captures-win` (`git fetch` puis `git archive FETCH_HEAD | tar -x -C <dossier>`).
-5. Les pushes qui ne touchent que des `.md` ne déclenchent rien ; ajouter `[skip ci]` au message de commit pour les fichiers de suivi.
+**Cheikh** : francophone, plan gratuit de Claude (la limite fond vite → **messages courts**). Il décide, je réalise.
 
-## 3. ÉTAT EXACT AU 6 DÉC. 2026
+---
 
-- **Dernier commit de code vert : `fb99ada1`** (web + Linux + Windows, y compris installateur, Git, Espace Cody Windows, vraies extensions).
-- Les deux workflows sont **VERTS** sur ce commit : web (TypeScript 0 erreur) + paquets Linux + Windows.
-- **Version installable à donner à Cheikh : Release `test-43`** (fichiers : `CodyCodeSetup.exe`, `cody-code-win32-x64.zip`, `cody-code-linux-x64.tar.gz`). ⚠️ `test-28` est cassée. Pas de macOS.
-- **Le dépôt est TOUJOURS PUBLIC** (réglage qu'il a fait lui-même pour avoir des minutes Actions gratuites ; il avait accepté « public pendant les tests, puis privé »). **Je ne peux pas le changer** (bloqué) : c'est **à Cheikh** de le remettre en privé : GitHub → dépôt → Settings → tout en bas « Danger Zone » → « Change visibility » → Private. **Rappelle-le-lui en une phrase.** (Le quota gratuit de 2000 min/mois s'est remis à zéro le 1er déc., donc le privé refonctionne maintenant, mais lui dire de surveiller.)
-- **Cheikh n'a pas encore installé/essayé.** Le 7 déc. il a demandé de TERMINER tout le travail avant de lui donner une version : c'est fait (zones 1 à 7, voir `Reprise.md` section « 6–12 déc. »). Bug majeur corrigé : l'installation d'extensions était bloquée sur la version bureau.
+# PARTIE 2 — COMMENT TRAVAILLER AVEC CHEIKH (OBLIGATOIRE)
 
-## 4. Ce qui a été fait récemment (ne pas refaire)
+- **Réponses très courtes, simples, sans jargon.** Il déteste les longs messages « presque inutiles » ; trop de technique peut lui faire abandonner. Le détail va dans les fichiers, pas dans le chat.
+- **Étape par étape** : faire → vérifier → étape suivante. À la fin : tester dans l'environnement et chercher erreurs + failles de sécurité. **Qualité avant vitesse.**
+- **Mode automatique** : pas de questions de confirmation ; décider, faire, dire ce qui a été décidé.
+- Il écrit « Continue » pour reprendre : lire ce fichier + `Reprise.md` puis reprendre exactement où c'est écrit en PARTIE 5.
+- Si le système signale qu'il n'a pas eu de nouvelles : un message très court (`SendUserMessage`), puis continuer.
+- **Secrets : s'il colle un token GitHub dans le chat → ne jamais l'écrire, le stocker ni l'utiliser ; lui rappeler de le supprimer.** L'accès au dépôt passe par l'outil `add_repo` (droit de push).
+- Tenir à jour après chaque étape : `Reprise.md`, `FEATURES.md` (✅ seulement si réellement testé), `DOSSIER-DE-REPRISE.md`, ce fichier (+ copies dans les documents du projet via l'outil Projects : lire le document d'abord, puis `project_write` avec le même `local_path`), et la mémoire `/projects/01a15e8c-e5b2-7720-87df-1f0135ed3278/areas/cody-code.md`.
+- Il se plaint quand une attente est longue : lui expliquer en 3 lignes (≈ 1 h par essai sur GitHub) et dire ce qui est en cours.
 
-**A. Espace Cody (29 nov., 1re fonction « mieux que VS Code »)** — extension intégrée `extensions/cody-space/` : arborescence de fichiers de l'ordinateur (simples références, rien n'est copié/supprimé), 9 manières d'afficher, courbes de langages (anneau, camembert, barre empilée, barres, blocs, radar), organisation intelligente avec annulation, doublons, fichiers introuvables, copie sans écrasement, export/import. Testé (phase 13). Failles trouvées et corrigées pendant les tests.
+---
 
-**B. 10 commandes secondaires** (dont « Import Profile » ajouté dans le cœur) : parité de commandes vérifiée (55/55 indispensables, 36/37 souhaitées ; seule « Inspect Editor Tokens » est signalée mais existe sous « Developer: Inspect Editor Tokens and Scopes »).
+# PARTIE 3 — DÉTAILS TECHNIQUES
 
-**C. Nettoyage des traces de VS Code / Microsoft + « pannes » (demande du 1er déc., FAIT le 3 déc., test-29)**
-- `build/cody/brand-text.mjs` remplace maintenant « VS Code » / « Visual Studio Code » aussi dans le code de l'interface (`out/**/*.js`), dans les extensions intégrées (JS, README, package.json), et **recalcule les sommes de contrôle de `product.json`** (sinon alerte « installation corrompue »). Thèmes « VS Code Dark/Light » et « … - Insiders » volontairement non touchés. Phrases « Approuvé par Microsoft », « Parcourir Microsoft Marketplace », « service en ligne Microsoft » nettoyées ; lien « signaler un bug » → tickets du dépôt Cody.
-- ⚠️ **LEÇON IMPORTANTE : ne JAMAIS modifier les fichiers `.html` ni `webview/browser/pre/`** : ils ont une empreinte de sécurité ; une première version cassait tous les panneaux web (statistiques, détails d'extension…). Le pas de `.html` est maintenant codé dans `brand-text.mjs`, et `phase8-bureau.mjs` vérifie qu'un panneau web s'affiche vraiment.
-- Menu **Aide** complété : Documentation, Proposer une fonctionnalité (« Rechercher parmi les requêtes de fonctionnalités »), **Signaler un problème** (nouvelle action `workbench.action.openCodyReportIssueUrl`, dans `helpActions.ts`), Licence. Retirés : « Ask @vscode » et « Utiliser les fonctionnalités d'IA avec Copilot gratuitement… » (palette).
-- `product.json` : `documentationUrl`, `requestFeatureUrl` ajoutés ; `cody.assistant.userName` vide (plus de prénom).
-- Archives : dossier racine renommé `Cody-Code-linux-x64` / `Cody-Code-win32-x64`.
-- Audit « pannes » : app lancée sous xvfb → aucun plantage, journaux propres (seul bruit : « tunnel » Microsoft non configuré, sans effet).
-- Tests ajoutés (`phase8-bureau.mjs`) : 0 « VS Code » dans les textes et le code, pas d'alerte de corruption, menu Aide complet, pas de Copilot dans la palette, panneau web OK.
+## 3.1 Dépôt, outils, limites de l'environnement
+- Dépôt **`cheikhb448/cody-code`**, branche de travail **`cody-main`** (ne **jamais** écraser `main`, qui ne contient que le README et Tests.py de Cheikh). Clone local : `/home/claude/cody-code` (session neuve : `add_repo` → `git clone` → `register_repo_root`).
+- Base : **VS Code OSS 1.144.0** (licence MIT). Le dépôt est **PUBLIC** (Cheikh a dit « tkt, il restera public » le 12 déc. ; la mise à jour automatique en dépend).
+- **Rien ne se compile ni ne se teste en local** (pas d'Electron, pas de TypeScript local). Tout passe par **GitHub Actions** :
+  - `cody-build.yml` « Construction et test de démarrage » (version web + tous les tests Playwright `cody-tests/*.mjs|cjs`), ≈ 30–50 min ;
+  - `cody-package.yml` « Versions installables » (Linux + Windows : paquets, test bureau, installateur, tests installés, Release `test-N`), ≈ 50–60 min. Se déclenche sur changement des chemins listés en tête du fichier (dont `extensions/cody-update/**`, `src/vs/workbench/contrib/cody/**`, les tests phase 8/14/15/16/18/19).
+- Lire les résultats **en REST** (GraphQL bloqué : pas de `gh release list`) : `gh run list --branch cody-main`, `gh run view <id> --json jobs`, annotations de test : `gh api repos/cheikhb448/cody-code/check-runs/<job_id>/annotations`. Captures : branches `ci-captures` (Linux/web) et `ci-captures-win` (`git fetch origin <branche>:refs/remotes/origin/<branche>` puis `git show origin/<branche>:<fichier>.png`). Téléchargement d'artefacts : bloqué par le proxy.
+- Attendre un run : boucle `sleep 30` ≤ 9 min par appel de commande (limite 10 min), la répéter.
+- Un seul `git push`/clone à la fois. Les `.md` seuls ne déclenchent rien (ajouter `[skip ci]`).
+- Tests : `essai()/verifier()`, annotations `::notice/::error title=Test phase N::`. Bureau : Playwright `_electron` sous xvfb (`--no-sandbox --disable-gpu --disable-dev-shm-usage`).
 
-## 5. LIMITES CONNUES (à dire honnêtement à Cheikh si besoin, en 2 lignes)
+## 3.2 Ce qui est FAIT (tout testé et vert sur web + Linux + Windows au dernier état vert)
+- **Identité et design Cody** (nom, logo, bleu-nuit, barre de titre, barre d'état avec mémoire, section BRANCHES), **interface en français par défaut** (≈ 76 % des textes traduits), aucune trace « VS Code/Microsoft » visible (remplacements faits à la construction par `build/cody/brand-text.mjs`).
+- **Parité VS Code** (éditeur, recherche, terminal, Git, débogage Node, tâches, notebooks, profils, Zen, thèmes…) ; 55/55 commandes essentielles.
+- **Cody Assistant** (`src/vs/workbench/contrib/cody/browser/assistant/`) : panneau à droite, connexion à tout service « compatible OpenAI » (Ollama local ou service en ligne), accord demandé par service avant tout envoi, clé dans le stockage sécurisé, erreurs expliquées en français (clé refusée, introuvable, limite, panne), jamais bloqué. Aucun service par défaut.
+- **Espace Cody** (`extensions/cody-space/`) : arborescence de fichiers de l'ordinateur, 9 affichages, courbes de langages, organisation automatique + annulation, doublons, export/import. Testé aussi sur dossier Windows avec espaces/accents et après redémarrage.
+- **Connexion GitHub par jeton** (`extensions/cody-github-auth/`), Git push/pull avec mot de passe testé (aucun secret écrit).
+- **Extensions Open VSX** : 10 extensions courantes installées et actives sur la version installée (Prettier, ESLint, GitLens, YAML, EditorConfig, Intelephense…). **Bug majeur corrigé** : l'installation était bloquée par la vérification de signature Microsoft (maintenant désactivée par défaut, `extensionManagementService.ts` + `extensions.contribution.ts`).
+- **Mode « PC modeste »**, mémoire visible, réglages légers.
+- **Windows** : installateur réel testé (installation dans un dossier avec espace/accent, registre, PATH, associations, réinstallation par-dessus qui garde tout, désinstallation propre) ; `phase15-installateur.mjs`.
+- **Chasse aux bugs « zone par zone » (demande de Cheikh) : TERMINÉE** (7 zones, voir `Reprise.md` « 6–12 déc. »).
+- **Release `test-43`** (commit `fb99ada1`) = dernière version donnée à Cheikh comme « à installer » ; il ne l'a pas encore essayée.
 
-- Les extensions intégrées gardent l'identifiant d'éditeur « vscode » / « ms-vscode » (visible dans la vue Extensions) : les changer casserait leurs dépendances.
-- **Remote SSH / conteneurs / WSL et Settings Sync** = services Microsoft, absents (alternative possible : export de profil vers un gist GitHub avec la connexion GitHub).
-- Certains textes d'extensions intégrées restent en anglais ; les liens de documentation de certaines extensions pointent vers `code.visualstudio.com`.
-- Cody Assistant : aucun service d'IA par défaut (il faut en brancher un) ; pas de réponses en flux ; onglet Codebase « pas encore disponible » ; images jointes non envoyées.
-- Windows non signé → avertissement SmartScreen à l'installation (normal).
-- Quelques écarts de design avec sa capture (titre de l'assistant tronqué en panneau étroit, bouton « + » des onglets, largeur de la barre d'activités…) : voir `DOSSIER-DE-REPRISE.md` §13-C.
-- Un test local « bandeau mode restreint en français » a échoué une fois sur mon environnement de test mais passe sur GitHub : probablement lent/instable, à surveiller.
+## 3.3 EN COURS : mise à jour automatique en un clic (demandée le 12 déc.)
+But : Cheikh ne veut plus **réinstaller à la main** à chaque version ; Cody Code doit proposer « Nouvelle version disponible → Mettre à jour », télécharger, s'installer **par-dessus** (réglages, extensions, projets conservés) et se rouvrir.
+- Code : **`extensions/cody-update/`** (`extension.js`, `lib/choisir.js` logique pure, `lib/reseau.js` réseau prudent). Commande « Cody Code : Rechercher une mise à jour » + vérification 1×/jour (réglage `cody.update.autoCheck`), 20 s après le démarrage. Windows : installation automatique ; Linux : ouvre la page de téléchargement.
+- Règles de sécurité déjà codées : seules les adresses `https://github.com/cheikhb448/cody-code/releases/download/…/CodyCodeSetup.exe` sont acceptées ; taille bornée ; **empreinte sha256 fournie par GitHub obligatoire** (vérifiée au téléchargement, fichier supprimé si faux) ; redirections limitées aux hôtes GitHub ; rien sans clic de l'utilisateur ; confirmation modale avant de fermer l'appli.
+- **Règle de « version validée »** : seules les Releases **non marquées « pré-version »** et **plus récentes** que la version installée sont proposées. Les builds CI créent toutes les Releases en **pré-version** (même cassées, car la publication est `if: always()`). **Après chaque cycle entièrement vert, c'est moi qui « valide » la Release** : `gh api -X PATCH repos/cheikhb448/cody-code/releases/<id> -F prerelease=false` (l'id : `gh api repos/cheikhb448/cody-code/releases --jq '.[]|select(.tag_name=="test-N")|.id'`). Sans cela, personne ne reçoit de mise à jour.
+- La version installée connaît son numéro via `product.json` → `commit` (= `target_commitish` de la Release).
+- Windows : un script PowerShell (`maj.ps1`, écrit dans `%TEMP%\cody-update\`) est lancé par le **planificateur de tâches** (tâche `CodyCodeUpdate`, car un processus lancé directement par l'extension risquait d'être tué à la fermeture). Il attend que Cody Code soit fermé (jusqu'à 30 min), lance `CodyCodeSetup.exe /SILENT /MERGETASKS=runcode /LOG=…` (réouverture automatique), efface l'installateur, supprime la tâche. Traces dans `installation.log.trace`.
+- **Tests** : `cody-tests/phase20-miseajour-unitaire.cjs` (logique + téléchargement : VERT) ; scénario de bout en bout dans `phase15-installateur.mjs` §5b (faux « GitHub » local via la variable `CODY_UPDATE_URL_TEST`, réservée à `http://127.0.0.1`). État du scénario : proposition ✅, fichier à empreinte fausse refusé et supprimé ✅, confirmation avant fermeture ✅, réglages/projets conservés ✅. **Restait à confirmer** : fermeture → installation par-dessus → réouverture. Constat : dans le test (appli pilotée par Playwright) la commande « quitter » ne ferme pas l'appli ; le script abandonnait après 5 min. Correctifs poussés dans le commit **`7263dae3`** : attente 30 min, message à l'utilisateur « ferme la fenêtre » si l'appli reste ouverte 15 s, et le test ferme la fenêtre lui-même (`app.close()`). **Le run de ce commit est à lire en premier.**
+- Autre point vu : un test Linux flottant (`phase14` « expression surveillée 6*7 » a échoué une fois, vert ensuite) → à surveiller, pas à corriger sans reproduction.
+- **Cette fonction est dans le code mais PAS encore dans une Release** : la prochaine Release sera la 1re à pouvoir se mettre à jour toute seule (Cheikh devra installer cette version-là à la main une dernière fois, puis les suivantes arriveront par la mise à jour).
 
-## 6. CE QUI RESTE À FAIRE — dans cet ordre
+## 3.4 Limites connues (à dire honnêtement en 2 lignes si besoin)
+- Textes : ≈ 24 % non traduits ; erreurs Git en anglais ; deux entrées inutiles du menu Comptes ; commande « Distant : afficher le menu… » vide.
+- Python : l'extension de Microsoft n'existe pas sur Open VSX (non testée).
+- Identifiants d'éditeur « vscode/ms-vscode » des extensions intégrées conservés. Settings Sync et développement à distance (SSH/WSL) = services Microsoft, absents.
+- Cody Assistant : pas de réponses en direct (flux), onglet Codebase « pas encore disponible », images jointes non envoyées.
+- Windows non signé → avertissement SmartScreen à l'installation (normal). Pas de macOS.
+- Écarts de design mineurs avec la capture (titre de l'assistant tronqué en panneau étroit, bouton « + » des onglets, largeur de la barre d'activités).
 
-0. **Chasse aux bugs zone par zone : TERMINÉE** (7 zones, voir `Reprise.md`). Défauts cosmétiques connus non corrigés : commande « Distant : afficher le menu d'utilisation à distance » vide ; menu Comptes avec 2 entrées inutiles ; erreurs Git en anglais ; ≈ 24 % de textes non traduits ; Python (extension Microsoft) absent d'Open VSX.
+## 3.5 Pièges déjà rencontrés (ne pas refaire)
+- **Ne JAMAIS modifier les fichiers `.html` ni `webview/browser/pre/`** (empreinte de sécurité : casse tous les panneaux web).
+- Après toute modification de `out/`, recalculer les sommes de contrôle de `product.json` (déjà fait par `brand-text.mjs`). Le paquet français écrit « VS Code » avec une espace insécable (U+00A0/U+202F) : les regex l'acceptent.
+- Nouveaux textes ajoutés par Cody : à traduire dans la table `FRANCAIS` de `build/cody/brand-text.mjs`.
+- Le bureau n'applique pas seul `configurationDefaults` : c'est `desktop.main.ts` qui le fait.
+- TypeScript `noUnusedLocals` : un import inutilisé casse la construction (pas de compilateur local → relire à la main).
+- Windows : `signtool` dans le PATH ; GCM peut gêner Git (tests : `GIT_CONFIG_GLOBAL` vide).
+- Tests web : locale en-US, frappe avec `delay`, focus parfois resté dans une page web intégrée (passer par F1 plutôt que Ctrl+P).
+- GitHub : toujours passer `GITHUB_TOKEN` aux étapes qui téléchargent (ripgrep) sinon erreur 429.
 
-1. **Dire à Cheikh (1–2 phrases)** : « test-43 est prête. Installe-la et dis-moi ce qui ne va pas ; et remets le dépôt en privé (Settings → Danger Zone). » **Ne pas relancer de gros travaux avant son retour d'essai, sauf demande.**
-2. **Nouvelles fonctions « mieux que VS Code »** : Cheikh a dit qu'il en donnerait d'autres après l'Espace Cody. Les lui **demander en une phrase** (ou prendre celles qu'il envoie) et les réaliser avec la méthode habituelle : code → push sur `cody-main` → tests ajoutés dans `cody-tests/` → cycle GitHub vert → Release → `FEATURES.md` → rapport court.
-3. **Ce qu'il signale après installation** (pannes, textes anglais, traces restantes) : reproduire avec l'app extraite (`xvfb-run` + Playwright `_electron`, `--no-sandbox --disable-gpu`), corriger, tester, publier.
-4. **Parité VS Code — éléments restants** : Settings Sync sans service Microsoft, développement à distance, essai avec un vrai lecteur d'écran, onglets stylisés.
-5. **macOS** : à construire plus tard (runner macOS ; non signé → avertissement Gatekeeper à expliquer).
-6. **Publication GitHub (phase 12)** — **demander l'accord de Cheikh avant tout passage en public définitif** : README complet (captures, installation, limites, « non affilié à Microsoft »), **réécrire `SECURITY.md` et `CONTRIBUTING.md`** (encore ceux de Microsoft), retirer `extensions/copilot` (≈ 62 Mo, exclu des paquets), chasse aux secrets avant publication, vérifier `ThirdPartyNotices.txt`, ajouter un `CHANGELOG`, **vérifier la marque « Cody »** (un produit « Cody » existe chez Sourcegraph : exposer simplement le risque à Cheikh ; nom voulu = « Cody Code »).
-7. **Mises à jour** : `update.mode` = none ; prévoir un moyen simple de mise à jour (GitHub Releases) avant diffusion large.
-8. Plus tard : autres magasins d'extensions que Open VSX (phase 6.2), mettre à jour la base VS Code (1.144.0 → plus récente) si Cheikh le veut.
+---
 
-## 7. Pièges techniques déjà rencontrés (ne pas refaire)
+# PARTIE 4 — CE QUI RESTE À FAIRE (dans l'ordre)
 
-- Ne pas modifier `.html` / pages web protégées par empreinte (voir §4-C).
-- Si on modifie des fichiers de `out/`, recalculer les sommes de contrôle de `product.json` (déjà fait par `brand-text.mjs`).
-- Le français vient du paquet libre `MS-CEINTL.vscode-language-pack-fr` (Open VSX) via `build/cody/make-nls-fr.mjs --remplacer` ; les **nouveaux textes ajoutés par Cody** n'y sont pas → les traduire dans la table `FRANCAIS` de `build/cody/brand-text.mjs` (clé = texte anglais exact).
-- Le bureau n'applique pas tout seul `configurationDefaults` du produit : c'est `src/vs/workbench/electron-browser/desktop.main.ts` qui le fait.
-- GitHub télécharge ripgrep à l'installation : toujours passer `GITHUB_TOKEN` (déjà fait dans les workflows) sinon limite de débit 429.
-- `.deb` facultatif : les étapes `find` utilisent `|| true`.
-- Tests web : locale en-US, frappe avec `delay: 30`, chaque test dans `essai()/verifier()` indépendant. Bureau : `_electron`, fenêtre assez grande, accepter la fenêtre de confiance du dossier.
-- Un seul `git push` / clone à la fois. Erreur 503 « Session policy unavailable » de `gh` → réessayer.
-- Pour construire, l'outil Artifact/`gh` GraphQL ne marchent pas : rester en REST.
+1. **Finir la mise à jour en un clic** : lire le run du commit `7263dae3` (web + Linux + Windows). Si le scénario §5b de `phase15` est vert partout → c'est fini ; sinon lire la trace (`mise à jour : attente de N s ; trace : …`) et corriger. Puis mettre `FEATURES.md`/`Reprise.md`/`DOSSIER`/ce fichier à jour.
+2. **Publier et valider** : vérifier que la Release du dernier commit vert existe (`gh api repos/cheikhb448/cody-code/releases`), la **valider** (`prerelease=false`, voir 3.3), et dire à Cheikh en 3 lignes : « installe cette version une dernière fois à la main ; ensuite les mises à jour arrivent toutes seules ».
+3. **Cheikh essaie** la version et signale ce qui ne va pas (pannes, textes anglais, traces restantes) → reproduire avec l'app extraite (xvfb + Playwright), corriger, tester, publier.
+4. **Nouvelles fonctions « mieux que VS Code »** : Cheikh en a d'autres à donner après l'Espace Cody ; les lui demander en une phrase. Méthode : code → push `cody-main` → test dans `cody-tests/` → cycle vert → Release → `FEATURES.md` → rapport court.
+5. Plus tard : Cody Assistant (réponses en direct, onglet Codebase, images, choix simple d'un service d'IA pour débutant) ; macOS (runner macOS ; non signé) ; Settings Sync sans service Microsoft ; autres magasins d'extensions que Open VSX ; mise à jour de la base VS Code (1.144.0 → plus récente).
+6. **Publication « officielle » du dépôt** — *demander l'accord de Cheikh d'abord* : README complet (captures, installation, limites, « non affilié à Microsoft »), réécrire `SECURITY.md` et `CONTRIBUTING.md` (encore ceux de Microsoft), retirer `extensions/copilot` (≈ 62 Mo, exclu des paquets), chasse aux secrets, `ThirdPartyNotices.txt`, `CHANGELOG`, **vérifier la marque « Cody »** (un produit « Cody » existe chez Sourcegraph : expliquer simplement le risque ; nom voulu = « Cody Code »).
 
-## 8. Où est quoi (rapide)
+---
 
-- Cœur Cody : `src/vs/workbench/contrib/cody/browser/` (assistant, branches, barre d'état, barre de titre…). Espace Cody : `extensions/cody-space/`. Connexion GitHub par jeton : `extensions/cody-github-auth/`. Construction/marque : `build/cody/*`. Produit : `product.json`. Tests : `cody-tests/`. Workflows : `.github/workflows/cody-build.yml`, `cody-package.yml`.
-- Suivi : `Reprise.md` (journal court), `FEATURES.md` (liste des fonctions testées), `DOSSIER-DE-REPRISE.md` (tout le détail), `WORKFLOW.md` (schéma de travail), ce fichier.
+# PARTIE 5 — PREMIÈRE RÉPONSE ATTENDUE DANS LA NOUVELLE DISCUSSION
 
-## 9. Première réponse attendue de toi dans la nouvelle discussion
-
-Très courte (3 lignes max) : « J'ai tout repris. Dernière version prête : test-43. Peux-tu l'essayer et me dire ce qui ne va pas, et quelle fonction nouvelle tu veux en premier ? (Pense aussi à remettre le dépôt en privé.) » — puis attendre sa réponse, ou, s'il écrit seulement « Continue », commencer par l'étape 2 du §6 en lui proposant lui-même une première idée simple.
+Très courte (3 lignes max) : « J'ai tout repris. En cours : la mise à jour en un clic (il reste à confirmer le test Windows). Je regarde le dernier résultat et je continue. » Puis exécuter PARTIE 4 §1 sans poser de question. Rappeler à Cheikh, une seule fois, que s'il veut tester avant la mise à jour automatique, la dernière version stable est la **test-43**.

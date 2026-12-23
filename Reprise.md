@@ -230,3 +230,8 @@ Zones classées de la plus risquée à la moins risquée (cocher ✅ quand cibl�
 - Autre correctif de tests : tests 8, 13 plus patients (bandeau « mode restreint » tardif sur Linux ; focus resté dans la page des courbes).
 - **Résultat final : tout vert** (web + Linux + Windows) sur le commit `fb99ada1`, Release **test-43**. Contrôle sécurité : l'assistant affiche les réponses en texte pur (pas de HTML), l'Espace Cody échappe les noms, aucun secret dans les fichiers (phase 16), vérification de signature désactivée volontairement (Open VSX, téléchargement chiffré en https).
 - Version à donner à Cheikh : Release **test-43**.
+
+## 12–23 déc. — Mise à jour en un clic (demande de Cheikh)
+- Nouvelle extension `extensions/cody-update/` (logique, réseau prudent, installation Windows par planificateur de tâches). Voir `REPRISE-NOUVELLE-DISCUSSION.md` §3.3 pour les règles (version « validée » = Release non marquée pré-version, empreinte sha256 obligatoire).
+- Tests : `phase20-miseajour-unitaire.cjs` (vert) ; scénario de bout en bout dans `phase15-installateur.mjs` §5b (Windows) : proposition, refus d'un fichier altéré, confirmation OK ; fermeture/installation/réouverture en cours de confirmation (commit `7263dae3`).
+- Pas encore dans une Release.
