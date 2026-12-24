@@ -7,6 +7,11 @@
 
 ---
 
+## 24 déc. — « Visual Studio Code » dans l'accueil : corrigé
+
+- Signalé par Cheikh : l'étape « didacticiels vidéo » montrait une image/vidéo « Visual Studio Code » (du texte dans une image : les remplacements ne la voyaient pas). Étape retirée ; écran de connexion Copilot (commande développeur) caché.
+- Test phase 8 : ouvre vraiment la page « Démarrage » et refuse tout didacticiel vidéo (l'ancien test ne vérifiait rien). Tout vert, commit `027a9666`.
+
 ## 23 déc. (soir) — Mise à jour en un clic : TERMINÉE ✅ (Release test-51)
 
 - Cycle entièrement vert (web + Linux + Windows), commit `aa155191`, scénario Windows complet : proposition, empreinte fausse refusée, installation par-dessus, réouverture, réglages et projets conservés.

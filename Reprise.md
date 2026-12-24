@@ -13,6 +13,11 @@
 - **Reste** : marquer test-51 comme version validée (`prerelease=false`). Bloqué par le mode automatique : **demander l'accord de Cheikh** avant.
 - Cheikh doit installer test-51 à la main une dernière fois : https://github.com/cheikhb448/cody-code/releases/tag/test-51
 
+## 24 déc. — « Visual Studio Code » dans l'accueil : corrigé
+
+- Signalé par Cheikh : l'étape « didacticiels vidéo » montrait une image/vidéo « Visual Studio Code » (du texte dans une image : les remplacements ne la voyaient pas). Étape retirée ; écran de connexion Copilot (commande développeur) caché.
+- Test phase 8 : ouvre vraiment la page « Démarrage » et refuse tout didacticiel vidéo (l'ancien test ne vérifiait rien). Tout vert, commit `027a9666`.
+
 ## 1. État actuel (à lire en premier)
 
 > **Le fichier `DOSSIER-DE-REPRISE.md` fait foi** (état complet, où est quoi, ce qui reste). Ce fichier-ci garde le journal.

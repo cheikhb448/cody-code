@@ -67,6 +67,11 @@ Ce qu'il doit être :
 - **Tests** : `phase20-miseajour-unitaire.cjs` + `phase15-installateur.mjs` §5b : tout vert (commit `aa155191`).
 - **Release `test-51`** = 1re version qui sait se mettre à jour ; Cheikh doit l'installer à la main une dernière fois.
 
+### 24 déc. — « Visual Studio Code » dans l'accueil : corrigé
+
+- Signalé par Cheikh : l'étape « didacticiels vidéo » montrait une image/vidéo « Visual Studio Code » (du texte dans une image : les remplacements ne la voyaient pas). Étape retirée ; écran de connexion Copilot (commande développeur) caché.
+- Test phase 8 : ouvre vraiment la page « Démarrage » et refuse tout didacticiel vidéo (l'ancien test ne vérifiait rien). Tout vert, commit `027a9666`.
+
 ## 3.4 Limites connues (à dire honnêtement en 2 lignes si besoin)
 - Textes : ≈ 24 % non traduits ; erreurs Git en anglais ; deux entrées inutiles du menu Comptes ; commande « Distant : afficher le menu… » vide.
 - Python : l'extension de Microsoft n'existe pas sur Open VSX (non testée).
