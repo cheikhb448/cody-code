@@ -146,11 +146,19 @@ try {
     await page.keyboard.press('Enter'); await page.waitForTimeout(2500);
     const items = await page.$$eval('.quick-input-list .monaco-list-row', els => els.map(e => e.innerText.replace(/\s+/g, ' ').trim()));
     verifier(items.length > 0 && items.every(t => !/VS[\s\u00a0\u202f]*Code|Visual[\s\u00a0\u202f]+Studio/i.test(t)), `procédures pas à pas : aucun « VS Code » visible (${items.length} entrée(s) : ${items.slice(0, 1).map(t => t.slice(0, 40)).join('')})`);
-    await page.keyboard.press('Enter'); await page.waitForTimeout(2500);
-    // Les images ne sont pas du texte : l'étape « didacticiels vidéo » (image et vidéo « Visual Studio Code ») doit avoir disparu
-    const etapes = await page.locator('.getting-started-step').allInnerTexts();
-    verifier(etapes.length > 0 && etapes.every(t => !/vid[ée]o/i.test(t)), `accueil : plus de didacticiel vidéo Microsoft (${etapes.length} étape(s))`);
   } catch (e) { log('procédures ignorées : ' + String(e.message).slice(0, 100)); }
+  // Les images ne sont pas du texte : l'étape « didacticiels vidéo » (image et vidéo « Visual Studio Code ») doit avoir disparu
+  try {
+    const rangee = t => page.locator('.quick-input-list .monaco-list-row', { hasText: t }).first();
+    await page.keyboard.press('Escape'); await page.keyboard.press('F1'); await page.waitForTimeout(800);
+    await page.keyboard.type('Ouvrir la procédure pas à pas', { delay: 30 });
+    await rangee('Bienvenue: Ouvrir la procédure').click({ timeout: 15000 });
+    await rangee('Démarrage de Cody Code').click({ timeout: 15000 });
+    await page.locator('.getting-started-step').first().waitFor({ timeout: 15000 });
+    const etapes = await page.locator('.getting-started-step').allInnerTexts();
+    verifier(etapes.every(t => !/vid[ée]o/i.test(t)), `accueil : plus de didacticiel vidéo Microsoft (${etapes.length} étape(s))`);
+    await page.screenshot({ path: `${LOGS}/p8-accueil.png` });
+  } catch (e) { verifier(false, 'accueil : page « Démarrage » impossible à ouvrir : ' + String(e.message).slice(0, 150)); }
   // Stabilité : quelques actions simples, puis on vérifie que rien n'a planté et on mesure la mémoire
   let plantage = null;
   page.on('crash', () => { plantage = 'la fenêtre a planté'; });
