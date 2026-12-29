@@ -117,6 +117,8 @@ try {
     await page.waitForTimeout(2500);
     const texte = await page.evaluate(() => document.querySelector('.settings-editor')?.innerText ?? '');
     verifier(texte.length > 50 && !/Microsoft online service/i.test(texte), 'les descriptions de réglages ne parlent plus d\'un service en ligne Microsoft');
+    const lignes = await page.$$eval('.settings-editor .setting-item-label', e => e.map(x => x.innerText));
+    verifier(!lignes.some(t => /^Mode$/.test(t.trim())), 'les réglages sans effet (mise à jour Microsoft) sont cachés');
   });
 
   log(erreurs === 0 ? 'TOUT EST BON' : `${erreurs} échec(s)`);

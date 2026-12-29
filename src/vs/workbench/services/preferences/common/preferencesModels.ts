@@ -25,6 +25,8 @@ import { FOLDER_SCOPES, WORKSPACE_SCOPES } from '../../configuration/common/conf
 import { createValidator } from './preferencesValidation.js';
 import { isString } from '../../../../base/common/types.js';
 
+const CODY_REGLAGES_SANS_EFFET = /^(chat|inlineChat|sessions|github\.copilot|telemetry|update|settingsSync)\./;
+
 export const nullRange: IRange = { startLineNumber: -1, startColumn: -1, endLineNumber: -1, endColumn: -1 };
 function isNullRange(range: IRange): boolean { return range.startLineNumber === -1 && range.startColumn === -1 && range.endLineNumber === -1 && range.endColumn === -1; }
 
@@ -653,7 +655,9 @@ export class DefaultSettings extends Disposable {
 	}
 
 	private parseSetting(key: string, prop: IRegisteredConfigurationPropertySchema): ISetting | undefined {
-		if (!this.matchesScope(prop)) {
+		// Cody Code : ces réglages pilotent des services Microsoft absents (Copilot, télémétrie, mise à jour,
+		// synchronisation). Les afficher ferait croire qu'ils marchent. Leurs valeurs restent inchangées.
+		if (!this.matchesScope(prop) || CODY_REGLAGES_SANS_EFFET.test(key)) {
 			return undefined;
 		}
 

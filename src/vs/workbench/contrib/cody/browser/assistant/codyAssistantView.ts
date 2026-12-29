@@ -20,6 +20,7 @@ import { IHoverService } from '../../../../../platform/hover/browser/hover.js';
 import { IInstantiationService } from '../../../../../platform/instantiation/common/instantiation.js';
 import { IKeybindingService } from '../../../../../platform/keybinding/common/keybinding.js';
 import { IOpenerService } from '../../../../../platform/opener/common/opener.js';
+import { IQuickInputService } from '../../../../../platform/quickinput/common/quickInput.js';
 import { IThemeService } from '../../../../../platform/theme/common/themeService.js';
 import { ViewPane } from '../../../../browser/parts/views/viewPane.js';
 import { IViewletViewOptions } from '../../../../browser/parts/views/viewsViewlet.js';
@@ -78,7 +79,8 @@ export class CodyAssistantView extends ViewPane {
 		@IHoverService hoverService: IHoverService,
 		@IEditorService private readonly editorService: IEditorService,
 		@ICodyAssistantService private readonly assistantService: ICodyAssistantService,
-		@ICommandService private readonly commandService: ICommandService
+		@ICommandService private readonly commandService: ICommandService,
+		@IQuickInputService private readonly quickInputService: IQuickInputService
 	) {
 		super(options, keybindingService, contextMenuService, configService, contextKeyService, viewDescriptorService, instantiationService, openerService, themeService, hoverService);
 	}
@@ -247,7 +249,7 @@ export class CodyAssistantView extends ViewPane {
 
 		const trombone = this.creerOutil(outils, Codicon.attach, localize('cody.tool.attach', "Ajouter le fichier ouvert au contexte"), 'joindre');
 		const image = this.creerOutil(outils, Codicon.fileMedia, localize('cody.tool.image', "Ajouter une image (reste sur ton ordinateur)"), 'image');
-		this.creerOutil(outils, Codicon.sparkle, localize('cody.tool.suggest', "Idées de questions"), 'idees');
+		const idees = this.creerOutil(outils, Codicon.sparkle, localize('cody.tool.suggest', "Idées de questions"), 'idees');
 
 		const envoyer = dom.append(barre, dom.$('button.cody-assistant-send'));
 		envoyer.title = localize('cody.tool.send', "Envoyer");
@@ -259,6 +261,16 @@ export class CodyAssistantView extends ViewPane {
 			const uri = EditorResourceAccessor.getOriginalUri(this.editorService.activeEditor);
 			if (uri) {
 				this.ajouterContexte({ nom: basename(uri), genre: 'fichier', uri });
+			}
+		}));
+
+		// Idées de questions : la même liste que les cartes d'accueil, disponible aussi depuis le chat
+		this._register(dom.addDisposableListener(idees, dom.EventType.CLICK, async () => {
+			const choisie = await this.quickInputService.pick(
+				this.actionsRapides().map(a => ({ label: a.titre, description: a.description, amorce: a.amorce })),
+				{ placeHolder: localize('cody.tool.suggest', "Idées de questions") });
+			if (choisie) {
+				this.utiliserAmorce(choisie.amorce);
 			}
 		}));
 
@@ -307,6 +319,15 @@ export class CodyAssistantView extends ViewPane {
 			const puce = dom.append(this.puces, dom.$('span.cody-assistant-chip'));
 			dom.append(puce, dom.$('span' + ThemeIcon.asCSSSelector(element.genre === 'image' ? Codicon.fileMedia : Codicon.file)));
 			dom.append(puce, dom.$('span')).textContent = element.nom;
+			// Sans ce bouton, un fichier ajouté serait renvoyé avec chaque message
+			const retirer = dom.append(puce, dom.$('button.cody-assistant-chip-remove'));
+			retirer.title = localize('cody.context.remove', "Retirer {0}", element.nom);
+			retirer.setAttribute('aria-label', retirer.title);
+			dom.append(retirer, dom.$('span' + ThemeIcon.asCSSSelector(Codicon.close)));
+			this._register(dom.addDisposableListener(retirer, dom.EventType.CLICK, () => {
+				this.contexte.splice(this.contexte.indexOf(element), 1);
+				this.afficher();
+			}));
 		}
 	}
 

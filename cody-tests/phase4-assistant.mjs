@@ -109,6 +109,22 @@ try {
   const puces = await page.$eval('.cody-assistant-chips', e => e.innerText);
   verifier(/index\.php/.test(puces), 'le trombone ajoute le fichier ouvert (index.php)');
 
+  // Le fichier ajouté peut être retiré (sinon il partirait avec chaque message), puis ajouté de nouveau
+  await page.click('.cody-assistant-chip-remove');
+  await page.waitForTimeout(300);
+  verifier(await page.$$eval('.cody-assistant-chip', e => e.length) === 0, 'le fichier ajouté peut être retiré');
+  await page.click('.cody-assistant-tool[data-outil="joindre"]');
+  await page.waitForTimeout(500);
+
+  // Le bouton « Idées de questions » propose les 4 idées et remplit la saisie
+  await page.click('.cody-assistant-tool[data-outil="idees"]');
+  await page.waitForSelector('.quick-input-widget:not(.hidden) .monaco-list-row', { timeout: 15000 });
+  verifier(await page.$$eval('.quick-input-list .monaco-list-row', e => e.length) === 4, '« Idées de questions » propose 4 idées');
+  await page.keyboard.press('Enter');
+  await page.waitForTimeout(500);
+  verifier(/Génère du code/.test(await page.$eval('.cody-assistant-textarea', e => e.value)), 'choisir une idée remplit la saisie');
+  await page.fill('.cody-assistant-textarea', '');
+
   // Navigation entre onglets
   await page.click('.cody-assistant-tab:nth-child(3)');
   let contenu = await page.$eval('.cody-assistant-content', e => e.innerText);

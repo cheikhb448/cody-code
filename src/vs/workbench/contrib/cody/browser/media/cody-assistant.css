@@ -248,6 +248,15 @@
 	background: rgba(124, 92, 255, 0.2);
 }
 
+button.cody-assistant-chip-remove {
+	display: inline-flex;
+	padding: 0;
+	border: none;
+	background: transparent;
+	color: inherit;
+	cursor: pointer;
+}
+
 /* Pas de carré autour du texte : le contour de VS Code est carré, on garde le cadre arrondi de la maquette */
 .monaco-workbench .cody-assistant-textarea,
 .monaco-workbench .cody-assistant-textarea:focus,
